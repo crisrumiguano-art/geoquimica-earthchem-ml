@@ -7,7 +7,7 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Conclusiones — Geoquímica de rocas PetDB</title>
-<meta name="description" content="Conclusiones del proyecto: lo que respondió cada objetivo, con las cifras de las cuatro unidades.">
+<meta name="description" content="Conclusiones del proyecto: lo más frecuente, lo menos frecuente y si beneficia o perjudica, variable por variable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -23,62 +23,33 @@
   <div class="hero-in">
     <div class="ojo rev" style="--d:0">Cierre del proyecto</div>
     <h1 class="rev" style="--d:1">Conclu<em>siones</em></h1>
-    <p class="lead rev" style="--d:2">Lo que respondió el proyecto, objetivo por objetivo, con las cifras de cada unidad.</p>
+    <p class="lead rev" style="--d:2">Variable por variable: lo más frecuente, lo menos frecuente y si eso beneficia o perjudica.</p>
   </div>
 </header>
 
 <main>
   <section class="cap" id="conclusiones">
-        <div class="callout rev">
-      <h3>Objetivo general</h3>
-      <p>La composición geoquímica de las 159.760 porciones de roca de EarthChem PetDB se pudo caracterizar estadísticamente, y
-        sí depende del tipo de roca y del ambiente tectónico: separar por esas dos variables convierte distribuciones con
-        varios picos y valores extremos en distribuciones simples, que ajustan a modelos de probabilidad, se relacionan entre
-        sí con regresiones fuertes y permiten reconocer el ambiente de formación de una roca a partir de su química.</p>
+    <div class="tabla corta rev">
+      <table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">Lo más frecuente</th><th scope="col">Lo menos frecuente</th><th scope="col">¿Beneficia o perjudica?</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Tipo de roca</th><td>Volcánica máfica (basalto): 55,3 %</td><td>Volcánica félsica: 1,3 %</td><td>Beneficia: muchos basaltos dan resultados confiables para ese tipo de roca. Perjudica: de las rocas félsicas casi no se puede concluir nada.</td></tr>
+        <tr><th scope="row">Ambiente tectónico</th><td>Dorsal y corteza oceánica: 41,8 %</td><td>Mixto: 1,3 %</td><td>Perjudica: la base está cargada al fondo del mar; lo continental, donde está la minería, queda subrepresentado.</td></tr>
+        <tr><th scope="row">Clase por SiO<sub>2</sub></th><td>Básica (45–52 %): 52,1 %</td><td>Ácida (≥ 63 %): 15,3 %</td><td>Beneficia: el grupo básico es grande y estable. Perjudica: las rocas ácidas, asociadas a pórfidos de cobre y oro, son las menos estudiadas.</td></tr>
+        <tr><th scope="row">Grado de alteración</th><td>Fresca: 46,9 %</td><td>Total: 0,5 %</td><td>Beneficia: casi la mitad conserva su química original, así que los análisis son fiables. Perjudica: hay pocas rocas muy alteradas, que son las que indican mineralización.</td></tr>
+        <tr><th scope="row">Analitos medidos</th><td>0 a 5 por muestra: 38,9 % (moda 1)</td><td>75 a 80: 0,02 %</td><td>Perjudica: la mayoría de muestras tiene pocos datos, por eso cada variable química tiene muchos vacíos.</td></tr>
+        <tr><th scope="row">Año de publicación</th><td>2010–2020: 24,3 % (moda 2015)</td><td>Antes de 1950: 0,01 %</td><td>Beneficia: casi todo es reciente, con métodos modernos. Perjudica: los datos antiguos son tan pocos que no se pueden comparar épocas.</td></tr>
+        <tr><th scope="row">SiO<sub>2</sub> (%)</th><td>48–50 %: 20,7 %</td><td>36–38 %: 0,8 %</td><td>Beneficia: la mayoría está en rango basáltico y su media es representativa (49,7 %).</td></tr>
+        <tr><th scope="row">MgO (%)</th><td>6–8 %: 24,0 %</td><td>18–20 %: 0,8 %</td><td>Perjudica: hay un segundo grupo de peridotitas (16,6 % con MgO ≥ 20 %) que sube la media; conviene separarlas.</td></tr>
+        <tr><th scope="row">Cr (ppm)</th><td>250 a 400 ppm: 19,8 %</td><td>Más de 6 300 ppm: 0,4 %</td><td>Beneficia: los valores altos, aunque raros, marcan rocas ultramáficas con posible cromita. Perjudica: estos extremos inflan la media (729 ppm frente a una mediana de 235).</td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="callout rev">
-      <h3>1 · Describir (Unidad 1)</h3>
-      <ol>
-        <li>La base está dominada por rocas del fondo oceánico: el 41,8 % es de dorsal y corteza oceánica y el 55,3 % son
-          rocas volcánicas máficas (basaltos). Es un sesgo de la compilación, no de la Tierra.</li>
-        <li>El SiO<sub>2</sub> tiene mediana 50,0 % (rango basáltico); el MgO es asimétrico (1,67) porque las peridotitas forman una
-          segunda población (16,6 % con MgO ≥ 20 %); el cromo varía varios órdenes de magnitud y solo se describe bien en log10.</li>
-        <li>Los valores atípicos son otras rocas, no errores: no se eliminaron. La agrupación por defecto no servía y se
-          reemplazó por intervalos sobre el rango intercuartílico más clases abiertas, con error de agrupación menor al 5 %.</li>
-      </ol>
-    </div>
-    <div class="callout rev">
-      <h3>2 · Modelar (Unidades 2 y 3)</h3>
-      <ol>
-        <li>Con la muestra aleatoria de 1.061 porciones de roca, los siete modelos de probabilidad pasan el chi-cuadrado al 95 %:
-          binomial, geométrico y Poisson para conteos, y normal (SiO<sub>2</sub>), log-normal (Zr), exponencial
-          (K<sub>2</sub>O) y beta (Mg#) en los basaltos.</li>
-        <li>Los siete intervalos de confianza del 95 % contienen el valor del marco muestral (la base completa): el
-          procedimiento de estimación funciona. Para toda la Tierra, la inferencia arrastra el sesgo oceánico de la base.</li>
-        <li>Los elementos con química parecida se explican uno a otro casi por completo: La–Ce (r = 0,97) y Zr–Hf (r = 0,97 en
-          logaritmos). La diferenciación magmática se ve en SiO<sub>2</sub>–MgO (r = −0,88) y en la curva de MgO–CaO
-          (r = 0,80). La regresión múltiple explica el 72 % del Nd y la logística reconoce las rocas de arco en el 84,6 % de
-          los casos.</li>
-      </ol>
-    </div>
-    <div class="callout rev">
-      <h3>3 · Predecir (Unidad 4)</h3>
-      <ol>
-        <li>Una red neuronal reconoce el ambiente tectónico de una roca volcánica con sus ocho óxidos mayores en el 86,7 % de
-          los casos nuevos (kappa 0,80), frente al 74,4 % de la regresión logística.</li>
-        <li>Otra red estima el níquel, un metal crítico, con R² = 0,835, frente a 0,58 del mejor modelo de una sola variable
-          de la Unidad 3: combinar todas las variables de forma no lineal mejora la predicción.</li>
-      </ol>
-    </div>
-    <div class="callout rev">
-      <h3>Limitaciones y recomendaciones</h3>
-      <ol>
-        <li>La base no es una muestra probabilística de la Tierra: tiene muchas más rocas oceánicas que continentales. Las
-          conclusiones valen para la población que representa PetDB.</li>
-        <li>La exportación casi no trae TiO<sub>2</sub>, un óxido clave para clasificar basaltos: conviene volver a exportarlo.</li>
-        <li>Los datos vienen de miles de laboratorios y de casi un siglo de métodos distintos; comparar por método analítico
-          y por estrato de roca es la forma de controlar ese efecto.</li>
-      </ol>
+      <h3>En resumen</h3>
+      <p>Lo más frecuente en la base son los basaltos frescos del fondo oceánico, y eso beneficia la confianza de los resultados
+        para ese tipo de roca. Lo menos frecuente son las rocas félsicas, ácidas y muy alteradas, y eso perjudica, porque son
+        justamente las que más interesan a la minería.</p>
     </div>
   </section>
 </main>

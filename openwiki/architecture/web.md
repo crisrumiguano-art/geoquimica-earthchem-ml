@@ -8,7 +8,7 @@ fuentes por CDN. Sin framework ni compilación: GitHub Pages lo sirve tal cual.
 | `docs/index.html` | **portada única**: aviso académico grande, título y cifras; 01 Introducción (origen y preparación de la base), 02 Planteamiento (una redacción), 03 Mapa (QGIS, Python, interactivo; PDF A4/A3 y zip), 04 Objetivos, 05 Recorrido, 06 Tecnologías, 07 Descargas |
 | `docs/descriptiva/` | 01 población y muestra · 02 tabla de variables · 03 cualitativas · 04 discretas · 05 continuas · 06 exploración · 07 cómo leer el código R |
 | `docs/inferencial/`, `regresion/`, `ml/` | Unidades 2, 3 y 4, con tabla resumen y enlace al documento R de cada modelo |
-| `docs/conclusiones/` | objetivo general, objetivos 1–3 y limitaciones (texto fijo, última página del menú) |
+| `docs/conclusiones/` | tabla corta por variable: lo más y lo menos frecuente y si beneficia o perjudica (pedido del docente, 12/2026) |
 | `docs/equipo/` | 5 integrantes y docente |
 | `docs/datos/` | solo redirige a `/#introduccion` (enlaces viejos) |
 
