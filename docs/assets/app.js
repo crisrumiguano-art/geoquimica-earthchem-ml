@@ -104,14 +104,28 @@ async function leerCSV(url) {
 }
 
 // Tabla HTML a partir de filas de leerCSV. columnas: [[clave, título, decimales?], ...]
+// Las TDF (columnas ni y hi) cierran en 100 %: hi se redondea por mayor resto (el centésimo que
+// falta va a las clases con mayor resto) y se agrega la fila TOTAL. Pedido del docente, 13/12/2026.
+function cierra100(filas, columnas) {
+  if (!columnas.some(([k]) => k === "hi") || !filas.length || !("ni" in filas[0])) return filas;
+  const n = filas.reduce((s, f) => s + +f.ni, 0);
+  const exacto = filas.map(f => +f.ni / n * 10000);
+  const hi = exacto.map(e => Math.floor(Math.round(e * 1e6) / 1e6));
+  const faltan = 10000 - hi.reduce((s, h) => s + h, 0);
+  exacto.map((e, i) => [e - hi[i], i]).sort((a, b) => b[0] - a[0]).slice(0, faltan).forEach(([, i]) => hi[i]++);
+  const total = { total: true, [columnas[0][0]]: "TOTAL", ni: n, hi: 100 };
+  return [...filas.map((f, i) => ({ ...f, hi: hi[i] / 100 })), total];
+}
+
 function tabla(contenedor, filas, columnas) {
+  filas = cierra100(filas, columnas);
   const valor = (v, dec) => {
     if (v === undefined || v === "NA" || v === "Inf" || v === "-Inf" || v === "") return "—";
     return dec === undefined || isNaN(+v) ? esc(v) : fmt(+v, dec);
   };
   contenedor.innerHTML = `<table><thead><tr>${columnas.map(([, t, d]) => `<th${d !== undefined ? ' class="n"' : ""}>${t}</th>`).join("")}</tr></thead>
-    <tbody>${filas.map(f => `<tr${f.MC === "NA" ? ' class="abierta"' : ""}>${columnas.map(([k, , d]) =>
-      `<td${d !== undefined ? ' class="n"' : ""}>${valor(f[k], d)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    <tbody>${filas.map(f => `<tr${f.total ? ' class="total"' : f.MC === "NA" ? ' class="abierta"' : ""}>${columnas.map(([k, , d]) =>
+      `<td${d !== undefined ? ' class="n"' : ""}>${f.total && f[k] === undefined ? "" : valor(f[k], d)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
 // Estilo común de Plotly

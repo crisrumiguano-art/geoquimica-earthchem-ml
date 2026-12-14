@@ -160,6 +160,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td .tag { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .75rem; border: 1px solid var(--line); white-space: nowrap; }
 td .tag.cualitativa { color: var(--oro); } td .tag.cuantitativa { color: #86b6ef; }
 tr.abierta td { color: var(--oro); }
+tr.total td { font-weight: 600; border-top: 2px solid var(--line-strong, var(--line)); }
 tbody tr:hover td { background: var(--surface-1); }
 
 /* Bloques de la estadística descriptiva: gráfica de R + tabla */
