@@ -1,7 +1,7 @@
 ---
 title: "Inferencia de Zr en basaltos: modelo log-normal"
 subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
-author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
 date: "Noviembre de 2026"
 output:
   html_document:
@@ -57,9 +57,11 @@ h <- hist(x, plot = FALSE)                             # intervalos de Sturges (
 Li <- h$breaks[-length(h$breaks)]                      # límites inferiores
 Ls <- h$breaks[-1]                                     # límites superiores
 ni <- h$counts                                         # frecuencia absoluta
-hi <- round(ni / sum(ni) * 100, 2)                     # frecuencia relativa (%)
+hi <- round(ni / sum(ni) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(ni)] <- round(hi[which.max(ni)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
 TDF <- data.frame(Li, Ls, MC = h$mids, ni, hi)
-knitr::kable(TDF, caption = "Tabla N° 1: distribución de Zr en basaltos (muestra aleatoria)")
+TDF_suma <- rbind(TDF, data.frame(Li = "TOTAL", Ls = "", MC = "", ni = sum(ni), hi = sum(hi)))
+knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de Zr en basaltos (muestra aleatoria)")
 ```
 
 ## 3. Gráfica de distribución de cantidad

@@ -25,23 +25,23 @@ CONTEXTO = "en las porciones de roca de EarthChem PetDB (1932-2025)"
 # archivo, nombre de la variable, tipo, script de R/graficos, etiqueta del eje, conclusión fija
 DOCUMENTOS = [
     ("01_ambiente_tectonico", "Ambiente tectónico agrupado", "nominal", "01", "Ambiente tectónico",
-     "**Lo más frecuente:** dorsal y corteza oceánica (41,8 %). **Lo menos frecuente:** mixto (1,3 %). **Perjudica:** falta corteza continental, donde está la minería."),
+     ("moderadamente perjudicial", "la base está cargada al fondo oceánico y deja poca corteza continental, donde está la minería")),
     ("02_tipo_de_roca", "Tipo de roca", "nominal", "02", "Tipo de roca",
-     "**Lo más frecuente:** volcánica máfica (55,3 %). **Lo menos frecuente:** volcánica félsica (1,3 %). **Beneficia:** el basalto queda bien descrito."),
+     ("beneficioso", "el basalto, la roca más común de la corteza, queda descrito con muchos datos, aunque de las rocas félsicas casi no se puede concluir")),
     ("03_clase_SiO2", "Clase según SiO2", "ordinal", "03", "Clase según SiO2",
-     "**Lo más frecuente:** básica (52,1 %). **Lo menos frecuente:** ácida (15,3 %). **Perjudica:** hay pocas rocas ácidas, ligadas a pórfidos de cobre y oro."),
+     ("moderadamente perjudicial", "las rocas ácidas, ligadas a los pórfidos de cobre y oro, son las menos representadas")),
     ("04_grado_de_alteracion", "Grado de alteración", "ordinal", "04", "Grado de alteración",
-     "**Lo más frecuente:** fresca (46,9 %). **Lo menos frecuente:** total (0,5 %). **Beneficia:** casi la mitad conserva su química original."),
+     ("beneficioso", "casi la mitad de las rocas conserva su química original, aunque hay pocas rocas muy alteradas, que son las que indican mineralización")),
     ("05_anio_de_publicacion", "Año de publicación", "discreta", "05", "Año de publicación",
-     "**Lo más frecuente:** 2010 a 2020 (24,3 %). **Lo menos frecuente:** antes de 1950 (0,01 %). **Beneficia:** los datos son recientes, con métodos modernos."),
+     ("beneficioso", "la mayoría de los datos es reciente y se midió con métodos modernos")),
     ("06_numero_de_analitos", "Número de analitos", "discreta", "06", "Número de analitos",
-     "**Lo más frecuente:** 0 a 5 analitos (38,9 %). **Lo menos frecuente:** 75 a 80 analitos (0,02 %). **Perjudica:** muchas muestras tienen pocos datos."),
+     ("perjudicial", "muchas porciones de roca tienen pocos analitos y cada variable química queda con vacíos")),
     ("07_SiO2", "SiO2", "continua", "08", "SiO2 (wt%)",
-     "**Lo más frecuente:** 48 a 50 % (20,7 %). **Lo menos frecuente:** 36 a 38 % (0,8 %). **Beneficia:** la media (49,7 %) es representativa."),
+     ("beneficioso", "los datos se concentran en el rango basáltico y la media es representativa")),
     ("08_MgO", "MgO", "continua", "11", "MgO (wt%)",
-     "**Lo más frecuente:** 6 a 8 % (24,0 %). **Lo menos frecuente:** 18 a 20 % (0,8 %). **Perjudica:** las peridotitas suben la media."),
+     ("moderadamente perjudicial", "las peridotitas forman un segundo grupo que sube la media; conviene analizarlas aparte")),
     ("09_Cr", "Cr", "continua", "14", "log10 Cr (ppm)",
-     "**Lo más frecuente:** 250 a 400 ppm (19,8 %). **Lo menos frecuente:** más de 6 300 ppm (0,4 %). **Beneficia:** los valores altos indican posible cromita."),
+     ("moderadamente beneficioso", "los valores altos, aunque raros, señalan rocas ultramáficas con posible cromita")),
 ]
 TIPO_LARGO = {"nominal": "cualitativa nominal", "ordinal": "cualitativa ordinal",
               "discreta": "cuantitativa discreta", "continua": "cuantitativa continua"}
@@ -88,23 +88,23 @@ def bloque(secs, *prefijos):
     return "\n".join(lineas)
 
 
-AJ_CUALI = '''# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías
-# con mayor resto al redondear (método del mayor resto)
+AJ_CUALI = '''# hi con 4 decimales (indicación del docente) para que la columna sume 100 %. Si aun así
+# queda 0,0001 de más o de menos, se ajusta en la categoría con mayor resto al redondear
 exacto <- ni / sum(ni) * 100
-hi <- floor(round(exacto * 100, 6)) / 100
-faltan <- round((100 - sum(hi)) * 100)
+hi <- floor(round(exacto * 10000, 6)) / 10000
+faltan <- round((100 - sum(hi)) * 10000)
 mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
-hi[mayor_resto] <- hi[mayor_resto] + 0.01
+hi[mayor_resto] <- hi[mayor_resto] + 0.0001
 TDF$hi <- hi
 '''
 
-AJ_CUANTI = r'''# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las clases
-# con mayor resto al redondear (método del mayor resto). Se cuentan también las clases abiertas.
+AJ_CUANTI = r'''# hi con 4 decimales (indicación del docente) para que la columna sume 100 %. Si aun así
+# queda 0,0001 de más o de menos, se ajusta en la clase con mayor resto. Cuentan las clases abiertas.
 exacto <- todos / n * 100
-hi_todos <- floor(round(exacto * 100, 6)) / 100
-faltan <- round((100 - sum(hi_todos)) * 100)
+hi_todos <- floor(round(exacto * 10000, 6)) / 10000
+faltan <- round((100 - sum(hi_todos)) * 10000)
 mayor_resto <- order(exacto - hi_todos, decreasing = TRUE)[seq_len(faltan)]
-hi_todos[mayor_resto] <- hi_todos[mayor_resto] + 0.01
+hi_todos[mayor_resto] <- hi_todos[mayor_resto] + 0.0001
 hi <- hi_todos[cerradas]
 TDF$hi <- hi
 
@@ -300,7 +300,7 @@ dim(base)    # 159 760 porciones de roca y 75 variables"""),
     p.append("## 4. Tabla de distribución de frecuencia")
     sub = f"Distribución de frecuencias de {minus(variable) if cuali else variable} {CONTEXTO}"
     if cuali:
-        calculo = bloque(secs, "Tabla de frecuencias")
+        calculo = bloque(secs, "Tabla de frecuencias").replace("* 100, 2)           # frecuencia relativa (%)", "* 100, 4)           # frecuencia relativa (%), 4 decimales")
         if tipo == "ordinal":
             total = (AJ_CUALI + 'TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi), Ni = NA, Hi = NA))\n'
                      'colnames(TDF_suma) <- c("' + eje + '", "ni", "hi(%)", "Ni", "Hi(%)")')
@@ -316,7 +316,7 @@ dim(base)    # 159 760 porciones de roca y 75 variables"""),
         else:
             p.append("El número de intervalos sale de la regla de Sturges, k = 1 + 3,3·log10(n), con una amplitud "
                      "redonda para que los límites sean fáciles de leer.")
-        calculo = bloque(secs, "Límites", "Intervalos", "Frecuencias")
+        calculo = bloque(secs, "Límites", "Intervalos", "Frecuencias").replace("hi <- round(ni / n * 100, 2)                           # frecuencia relativa (%)", "hi <- round(ni / n * 100, 4)                           # frecuencia relativa (%), 4 decimales")
         total = (AJ_CUANTI + 'colnames(TDF_suma) <- c("Li", "Ls", "MC", "ni", "hi(%)", "Ni asc", "Ni desc", "Hi asc(%)", "Hi desc(%)")')
         nota = ""
         p.append(chunk("# =========================\n# TABLA DE FRECUENCIAS\n# =========================\n"
@@ -389,8 +389,30 @@ tabla_indicadores <- data.frame(
     p.append(chunk("f <- function(v, d = 2) format(round(v, d), big.mark = if (abs(v) >= 10000) \" \" else \"\", decimal.mark = \",\")\n" + cierre,
                    ", include = FALSE"))
 
+    veredicto, porque = conclusion
+    if cuali:
+        calc = ('i_mas <- which.max(ni); i_menos <- which.min(ni)\n'
+                'faltantes <- nrow(base) - sum(ni)                       # filas de la base sin este dato\n'
+                'frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")\n'
+                'conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"   # peso de la moda')
+    else:
+        rango = ('paste0(" (", round(10^Li), " a ", round(10^Ls), " ppm)")' if "Cr" in variable else '""')
+        calc = ('i_mas <- which.max(ni); i_menos <- which.min(ni)\n'
+                'faltantes <- nrow(base) - n                             # filas de la base sin este dato\n'
+                'frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")\n'
+                f'etq <- paste0("[", Li, " - ", Ls, "[", {rango})')
+    p.append(chunk(calc, ", include = FALSE"))
     p.append("## 7. Conclusión")
-    texto = conclusion
+    if cuali:
+        texto = (f"**{variable}** presenta `r length(ni)` categorías y `r f(sum(ni), 0)` datos, `r frase_falt`. Su valor más frecuente es "
+                 "**`r categoria[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos "
+                 "frecuente es **`r categoria[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos])` %).\n\n"
+                 "Se trata de un conjunto cuyos valores se concentran de forma **`r conc`** sobre la categoría dominante.\n\n")
+    else:
+        texto = (f"**{variable}** presenta `r f(n, 0)` datos agrupados en `r k` intervalos, `r frase_falt`. El intervalo más frecuente es "
+                 "**`r etq[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos "
+                 "frecuente es **`r etq[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos], 4)` %).\n\n")
+    texto += f"Por todo lo anterior, el comportamiento de la variable resulta **{veredicto}** para el proyecto, porque {porque}."
     p.append(texto)
     return "\n".join(p) + "\n"
 
@@ -406,7 +428,8 @@ def main():
     script = RMD / "_render.R"
     script.write_text(codigo, encoding="utf-8")
     try:
-        subprocess.run([RSCRIPT, str(script), *solo], cwd=RAIZ, check=True)
+        for i in range(0, len(solo), 3):   # de a 3: con los 9 seguidos R se cae (segfault, memoria)
+            subprocess.run([RSCRIPT, str(script), *solo[i:i + 3]], cwd=RAIZ, check=True)
     finally:
         script.unlink()
     print(f"{len(solo)} documentos -> {HTML}")

@@ -1,7 +1,7 @@
 ---
 title: "Inferencia de una variable discreta (conteo de andesitas): modelo de Poisson"
 subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
-author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
 date: "Noviembre de 2026"
 output:
   html_document:
@@ -52,9 +52,11 @@ grupo <- rep(1:B, each = lote)
 y <- as.vector(tapply(exito[1:(B * lote)], grupo, sum))  # andesitas en cada lote de 30
 c(media = mean(y), varianza = var(y))                  # en Poisson deben ser parecidas
 Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # cuántas veces salió 0, 1, 2, ...
-hi <- round(Fo / sum(Fo) * 100, 2)
+hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
 TDF <- data.frame(valor = 0:max(y), ni = Fo, hi)
-knitr::kable(TDF, caption = "Tabla N° 1: distribución de X = rocas intermedias en un lote de 30")
+TDF_suma <- rbind(TDF, data.frame(valor = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de X = rocas intermedias en un lote de 30")
 ```
 
 ## 3. Gráfica de distribución de cantidad

@@ -99,9 +99,11 @@ h <- hist(x, plot = FALSE)                             # intervalos de Sturges (
 Li <- h$breaks[-length(h$breaks)]                      # límites inferiores
 Ls <- h$breaks[-1]                                     # límites superiores
 ni <- h$counts                                         # frecuencia absoluta
-hi <- round(ni / sum(ni) * 100, 2)                     # frecuencia relativa (%)
+hi <- round(ni / sum(ni) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(ni)] <- round(hi[which.max(ni)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
 TDF <- data.frame(Li, Ls, MC = h$mids, ni, hi)
-knitr::kable(TDF, caption = "Tabla N° 1: distribución de {etiqueta} en basaltos (muestra aleatoria)")
+TDF_suma <- rbind(TDF, data.frame(Li = "TOTAL", Ls = "", MC = "", ni = sum(ni), hi = sum(hi)))
+knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de {etiqueta} en basaltos (muestra aleatoria)")
 ```
 
 ## 3. Gráfica de distribución de cantidad
@@ -345,9 +347,11 @@ exito <- x == "{categoria}"                            # TRUE = {exito_texto}
 c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))
 {construir}
 Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # cuántas veces salió 0, 1, 2, ...
-hi <- round(Fo / sum(Fo) * 100, 2)
+hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
 TDF <- data.frame(valor = 0:max(y), ni = Fo, hi)
-knitr::kable(TDF, caption = "Tabla N° 1: distribución de {variable_y}")
+TDF_suma <- rbind(TDF, data.frame(valor = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de {variable_y}")
 ```
 
 ## 3. Gráfica de distribución de cantidad
@@ -479,10 +483,10 @@ DISCRETAS = [
                      "10 porciones de roca y se cuenta cuántas de margen convergente hay en cada lote: ese conteo (0 a 10) es la "
                      "variable aleatoria X.",
          construir="lote <- 10\nB <- floor(length(exito) / lote)                      # número de lotes\n"
-                   "grupo <- rep(1:B, each = lote)                         # a qué lote va cada análisis\n"
+                   "grupo <- rep(1:B, each = lote)                         # a qué lote va cada porción de roca\n"
                    "y <- as.vector(tapply(exito[1:(B * lote)], grupo, sum))  # éxitos en cada lote",
          variable_y="X = porciones de roca de margen convergente en un lote de 10", titulo_grafica="Margen convergente en lotes de 10 porciones de roca",
-         eje="Análisis de margen convergente en el lote", lgn=LGN,
+         eje="Porciones de roca de margen convergente en el lote", lgn=LGN,
          conjetura="X cuenta éxitos en un número fijo de ensayos independientes (n = 10) con la misma probabilidad p: es "
                    "el **modelo binomial**. p se estima con la proporción de éxitos.",
          param="n_ensayos <- lote\np <- mean(y) / n_ensayos                               # probabilidad de éxito estimada\np",

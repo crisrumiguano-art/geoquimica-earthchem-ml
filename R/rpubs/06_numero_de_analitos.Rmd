@@ -70,7 +70,7 @@ dentro <- x[x >= Li[1] & x <= Ls[k]]
 ni <- as.vector(table(cut(dentro, breaks = c(Li, Ls[k]), right = FALSE, include.lowest = TRUE)))  # cuenta por intervalo [Li, Ls[
 abajo <- sum(x < Li[1])                                # clase abierta "menor que" (outliers bajos)
 arriba <- sum(x > Ls[k])                               # clase abierta "mayor o igual" (outliers altos)
-hi <- round(ni / n * 100, 2)                           # frecuencia relativa (%)
+hi <- round(ni / n * 100, 4)                           # frecuencia relativa (%), 4 decimales
 todos <- c(abajo, ni, arriba)                          # con las clases abiertas, para acumular
 cerradas <- 2:(k + 1)                                  # posiciones de los intervalos normales
 Ni_asc <- cumsum(todos)[cerradas]                      # acumulada ascendente
@@ -78,13 +78,13 @@ Ni_dsc <- rev(cumsum(rev(todos)))[cerradas]            # acumulada descendente
 Hi_asc <- round(cumsum(todos) / n * 100, 2)[cerradas]
 Hi_dsc <- round(rev(cumsum(rev(todos))) / n * 100, 2)[cerradas]
 TDF <- data.frame(Li, Ls, MC, ni, hi, Ni_asc, Ni_dsc, Hi_asc, Hi_dsc)
-# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las clases
-# con mayor resto al redondear (método del mayor resto). Se cuentan también las clases abiertas.
+# hi con 4 decimales (indicación del docente) para que la columna sume 100 %. Si aun así
+# queda 0,0001 de más o de menos, se ajusta en la clase con mayor resto. Cuentan las clases abiertas.
 exacto <- todos / n * 100
-hi_todos <- floor(round(exacto * 100, 6)) / 100
-faltan <- round((100 - sum(hi_todos)) * 100)
+hi_todos <- floor(round(exacto * 10000, 6)) / 10000
+faltan <- round((100 - sum(hi_todos)) * 10000)
 mayor_resto <- order(exacto - hi_todos, decreasing = TRUE)[seq_len(faltan)]
-hi_todos[mayor_resto] <- hi_todos[mayor_resto] + 0.01
+hi_todos[mayor_resto] <- hi_todos[mayor_resto] + 0.0001
 hi <- hi_todos[cerradas]
 TDF$hi <- hi
 
@@ -252,5 +252,14 @@ res <- list(n = n, mediana = median(x), cv = sd(x) / mean(x) * 100, asim = skewn
             atipicos = atipicos, moda = Mo)
 ```
 
+```{r, include = FALSE}
+i_mas <- which.max(ni); i_menos <- which.min(ni)
+faltantes <- nrow(base) - n                             # filas de la base sin este dato
+frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
+etq <- paste0("[", Li, " - ", Ls, "[", "")
+```
+
 ## 7. Conclusión
-**Lo más frecuente:** 0 a 5 analitos (38,9 %). **Lo menos frecuente:** 75 a 80 analitos (0,02 %). **Perjudica:** muchas muestras tienen pocos datos.
+**Número de analitos** presenta `r f(n, 0)` datos agrupados en `r k` intervalos, `r frase_falt`. El intervalo más frecuente es **`r etq[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos frecuente es **`r etq[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos], 4)` %).
+
+Por todo lo anterior, el comportamiento de la variable resulta **perjudicial** para el proyecto, porque muchas porciones de roca tienen pocos analitos y cada variable química queda con vacíos.

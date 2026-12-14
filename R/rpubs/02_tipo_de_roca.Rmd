@@ -65,15 +65,15 @@ x <- x[!is.na(x) & x != ""]                  # quita los vacíos
 conteo <- sort(table(x), decreasing = TRUE)  # cuenta cada categoría, de mayor a menor
 categoria <- names(conteo)
 ni <- as.vector(conteo)                      # frecuencia absoluta
-hi <- round(ni / sum(ni) * 100, 2)           # frecuencia relativa (%)
+hi <- round(ni / sum(ni) * 100, 4)           # frecuencia relativa (%), 4 decimales
 TDF <- data.frame(categoria, ni, hi)         # nominal: sin acumuladas (no hay orden)
-# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías
-# con mayor resto al redondear (método del mayor resto)
+# hi con 4 decimales (indicación del docente) para que la columna sume 100 %. Si aun así
+# queda 0,0001 de más o de menos, se ajusta en la categoría con mayor resto al redondear
 exacto <- ni / sum(ni) * 100
-hi <- floor(round(exacto * 100, 6)) / 100
-faltan <- round((100 - sum(hi)) * 100)
+hi <- floor(round(exacto * 10000, 6)) / 10000
+faltan <- round((100 - sum(hi)) * 10000)
 mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
-hi[mayor_resto] <- hi[mayor_resto] + 0.01
+hi[mayor_resto] <- hi[mayor_resto] + 0.0001
 TDF$hi <- hi
 TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))
 colnames(TDF_suma) <- c("Tipo de roca", "ni", "hi(%)")
@@ -238,5 +238,16 @@ f <- function(v, d = 2) format(round(v, d), big.mark = if (abs(v) >= 10000) " " 
 res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 ```
 
+```{r, include = FALSE}
+i_mas <- which.max(ni); i_menos <- which.min(ni)
+faltantes <- nrow(base) - sum(ni)                       # filas de la base sin este dato
+frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
+conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"   # peso de la moda
+```
+
 ## 7. Conclusión
-**Lo más frecuente:** volcánica máfica (55,3 %). **Lo menos frecuente:** volcánica félsica (1,3 %). **Beneficia:** el basalto queda bien descrito.
+**Tipo de roca** presenta `r length(ni)` categorías y `r f(sum(ni), 0)` datos, `r frase_falt`. Su valor más frecuente es **`r categoria[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos frecuente es **`r categoria[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos])` %).
+
+Se trata de un conjunto cuyos valores se concentran de forma **`r conc`** sobre la categoría dominante.
+
+Por todo lo anterior, el comportamiento de la variable resulta **beneficioso** para el proyecto, porque el basalto, la roca más común de la corteza, queda descrito con muchos datos, aunque de las rocas félsicas casi no se puede concluir.

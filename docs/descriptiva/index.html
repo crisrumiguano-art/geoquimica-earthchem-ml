@@ -237,9 +237,9 @@ addEventListener("DOMContentLoaded", () => {
       `Foto: ${esc(k.autor)} · ${esc(k.licencia)} · <a href="${k.fuente}">Wikimedia Commons</a>`; });
     return fig;
   }
-  const COLS_CUAL = [["categoria", "Categoría"], ["ni", "ni", 0], ["hi", "hi (%)", 2]];
+  const COLS_CUAL = [["categoria", "Categoría"], ["ni", "ni", 0], ["hi", "hi (%)", 4]];
   const COLS_ORD = [...COLS_CUAL, ["Ni_asc", "Ni", 0], ["Hi_asc", "Hi (%)", 2]];
-  const COLS_TDF = [["intervalo", "Intervalo"], ["MC", "MC", 3], ["ni", "ni", 0], ["hi", "hi (%)", 2],
+  const COLS_TDF = [["intervalo", "Intervalo"], ["MC", "MC", 3], ["ni", "ni", 0], ["hi", "hi (%)", 4],
                     ["Ni_asc", "Ni ↑", 0], ["Ni_dsc", "Ni ↓", 0], ["Hi_asc", "Hi ↑ (%)", 2], ["Hi_dsc", "Hi ↓ (%)", 2]];
 
   // Bloque = gráfica de R a la izquierda, tabla y lectura a la derecha

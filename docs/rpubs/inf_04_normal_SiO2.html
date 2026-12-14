@@ -9,7 +9,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña" />
+<meta name="author" content="Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña" />
 
 
 <title>Inferencia de SiO2 en basaltos: modelo normal</title>
@@ -1573,7 +1573,7 @@ normal</h1>
 <h3 class="subtitle">Unidad 2 · Estadística inferencial · Geoquímica de
 rocas con datos de EarthChem PetDB</h3>
 <h4 class="author">Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn
-Bustamante, Jessica Haro, Jhonattan Ligña</h4>
+Bustamante, Jessica Haro y Jhonattan Ligña</h4>
 <h4 class="date">Noviembre de 2026</h4>
 
 </div>
@@ -1632,91 +1632,100 @@ se borran de la base y se informan aquí.</p>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>Li <span class="ot">&lt;-</span> h<span class="sc">$</span>breaks[<span class="sc">-</span><span class="fu">length</span>(h<span class="sc">$</span>breaks)]                      <span class="co"># límites inferiores</span></span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>Ls <span class="ot">&lt;-</span> h<span class="sc">$</span>breaks[<span class="sc">-</span><span class="dv">1</span>]                                     <span class="co"># límites superiores</span></span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>ni <span class="ot">&lt;-</span> h<span class="sc">$</span>counts                                         <span class="co"># frecuencia absoluta</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>hi <span class="ot">&lt;-</span> <span class="fu">round</span>(ni <span class="sc">/</span> <span class="fu">sum</span>(ni) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)                     <span class="co"># frecuencia relativa (%)</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>TDF <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(Li, Ls, <span class="at">MC =</span> h<span class="sc">$</span>mids, ni, hi)</span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(TDF, <span class="at">caption =</span> <span class="st">&quot;Tabla N° 1: distribución de SiO2 en basaltos (muestra aleatoria)&quot;</span>)</span></code></pre></div>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>hi <span class="ot">&lt;-</span> <span class="fu">round</span>(ni <span class="sc">/</span> <span class="fu">sum</span>(ni) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">4</span>)                     <span class="co"># frecuencia relativa (%), 4 decimales</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>hi[<span class="fu">which.max</span>(ni)] <span class="ot">&lt;-</span> <span class="fu">round</span>(hi[<span class="fu">which.max</span>(ni)] <span class="sc">+</span> <span class="dv">100</span> <span class="sc">-</span> <span class="fu">sum</span>(hi), <span class="dv">4</span>)   <span class="co"># el último decimal que sobre o falte, a la clase mayor: suma 100</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>TDF <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(Li, Ls, <span class="at">MC =</span> h<span class="sc">$</span>mids, ni, hi)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>TDF_suma <span class="ot">&lt;-</span> <span class="fu">rbind</span>(TDF, <span class="fu">data.frame</span>(<span class="at">Li =</span> <span class="st">&quot;TOTAL&quot;</span>, <span class="at">Ls =</span> <span class="st">&quot;&quot;</span>, <span class="at">MC =</span> <span class="st">&quot;&quot;</span>, <span class="at">ni =</span> <span class="fu">sum</span>(ni), <span class="at">hi =</span> <span class="fu">sum</span>(hi)))</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(TDF_suma, <span class="at">caption =</span> <span class="st">&quot;Tabla N° 1: distribución de SiO2 en basaltos (muestra aleatoria)&quot;</span>)</span></code></pre></div>
 <table>
 <caption>Tabla N° 1: distribución de SiO2 en basaltos (muestra
 aleatoria)</caption>
 <thead>
 <tr class="header">
-<th align="right">Li</th>
-<th align="right">Ls</th>
-<th align="right">MC</th>
+<th align="left">Li</th>
+<th align="left">Ls</th>
+<th align="left">MC</th>
 <th align="right">ni</th>
 <th align="right">hi</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="right">45</td>
-<td align="right">46</td>
-<td align="right">45.5</td>
+<td align="left">45</td>
+<td align="left">46</td>
+<td align="left">45.5</td>
 <td align="right">5</td>
-<td align="right">3.01</td>
+<td align="right">3.0120</td>
 </tr>
 <tr class="even">
-<td align="right">46</td>
-<td align="right">47</td>
-<td align="right">46.5</td>
+<td align="left">46</td>
+<td align="left">47</td>
+<td align="left">46.5</td>
 <td align="right">5</td>
-<td align="right">3.01</td>
+<td align="right">3.0120</td>
 </tr>
 <tr class="odd">
-<td align="right">47</td>
-<td align="right">48</td>
-<td align="right">47.5</td>
+<td align="left">47</td>
+<td align="left">48</td>
+<td align="left">47.5</td>
 <td align="right">14</td>
-<td align="right">8.43</td>
+<td align="right">8.4337</td>
 </tr>
 <tr class="even">
-<td align="right">48</td>
-<td align="right">49</td>
-<td align="right">48.5</td>
+<td align="left">48</td>
+<td align="left">49</td>
+<td align="left">48.5</td>
 <td align="right">27</td>
-<td align="right">16.27</td>
+<td align="right">16.2651</td>
 </tr>
 <tr class="odd">
-<td align="right">49</td>
-<td align="right">50</td>
-<td align="right">49.5</td>
+<td align="left">49</td>
+<td align="left">50</td>
+<td align="left">49.5</td>
 <td align="right">37</td>
-<td align="right">22.29</td>
+<td align="right">22.2892</td>
 </tr>
 <tr class="even">
-<td align="right">50</td>
-<td align="right">51</td>
-<td align="right">50.5</td>
+<td align="left">50</td>
+<td align="left">51</td>
+<td align="left">50.5</td>
 <td align="right">41</td>
-<td align="right">24.70</td>
+<td align="right">24.6989</td>
 </tr>
 <tr class="odd">
-<td align="right">51</td>
-<td align="right">52</td>
-<td align="right">51.5</td>
+<td align="left">51</td>
+<td align="left">52</td>
+<td align="left">51.5</td>
 <td align="right">22</td>
-<td align="right">13.25</td>
+<td align="right">13.2530</td>
 </tr>
 <tr class="even">
-<td align="right">52</td>
-<td align="right">53</td>
-<td align="right">52.5</td>
+<td align="left">52</td>
+<td align="left">53</td>
+<td align="left">52.5</td>
 <td align="right">8</td>
-<td align="right">4.82</td>
+<td align="right">4.8193</td>
 </tr>
 <tr class="odd">
-<td align="right">53</td>
-<td align="right">54</td>
-<td align="right">53.5</td>
+<td align="left">53</td>
+<td align="left">54</td>
+<td align="left">53.5</td>
 <td align="right">4</td>
-<td align="right">2.41</td>
+<td align="right">2.4096</td>
 </tr>
 <tr class="even">
-<td align="right">54</td>
-<td align="right">55</td>
-<td align="right">54.5</td>
+<td align="left">54</td>
+<td align="left">55</td>
+<td align="left">54.5</td>
 <td align="right">3</td>
-<td align="right">1.81</td>
+<td align="right">1.8072</td>
+</tr>
+<tr class="odd">
+<td align="left">TOTAL</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="right">166</td>
+<td align="right">100.0000</td>
 </tr>
 </tbody>
 </table>

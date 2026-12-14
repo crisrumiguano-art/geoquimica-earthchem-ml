@@ -104,17 +104,17 @@ async function leerCSV(url) {
 }
 
 // Tabla HTML a partir de filas de leerCSV. columnas: [[clave, título, decimales?], ...]
-// Las TDF (columnas ni y hi) cierran en 100 %: hi se redondea por mayor resto (el centésimo que
-// falta va a las clases con mayor resto) y se agrega la fila TOTAL. Pedido del docente, 13/12/2026.
+// Las TDF (columnas ni y hi) cierran en 100 %: hi con 4 decimales (indicación del docente, 13/12/2026);
+// si aun así queda 0,0001 de más o de menos, se ajusta en la clase con mayor resto. Se agrega la fila TOTAL.
 function cierra100(filas, columnas) {
   if (!columnas.some(([k]) => k === "hi") || !filas.length || !("ni" in filas[0])) return filas;
   const n = filas.reduce((s, f) => s + +f.ni, 0);
-  const exacto = filas.map(f => +f.ni / n * 10000);
+  const exacto = filas.map(f => +f.ni / n * 1e6);
   const hi = exacto.map(e => Math.floor(Math.round(e * 1e6) / 1e6));
-  const faltan = 10000 - hi.reduce((s, h) => s + h, 0);
+  const faltan = 1e6 - hi.reduce((s, h) => s + h, 0);
   exacto.map((e, i) => [e - hi[i], i]).sort((a, b) => b[0] - a[0]).slice(0, faltan).forEach(([, i]) => hi[i]++);
   const total = { total: true, [columnas[0][0]]: "TOTAL", ni: n, hi: 100 };
-  return [...filas.map((f, i) => ({ ...f, hi: hi[i] / 100 })), total];
+  return [...filas.map((f, i) => ({ ...f, hi: hi[i] / 1e4 })), total];
 }
 
 function tabla(contenedor, filas, columnas) {

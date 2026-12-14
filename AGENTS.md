@@ -167,8 +167,14 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
   beneficia o perjudica, con cifras de `docs/data/tdf/`). El 13/12/2026 dijo que **seguían largas**: ahora una frase
   por celda y sin resumen, y la sección «7. Conclusión» de cada RPubs dice solo lo mismo (lo más frecuente, lo menos
   frecuente, beneficia/perjudica; textos en `DOCUMENTOS` de `scripts/rpubs.py`). **La columna hi debe sumar 100 %**
-  (objetó un 100.01 por redondeo): `rpubs.py` redondea por mayor resto y en las cuantitativas pone las clases abiertas
-  como filas («menor» / «mayor») para que la tabla cierre en 100. **El menú y el pie se arman en un solo lugar** (`MENU` y `pie` al inicio de
+  (objetó un 100.01 por redondeo y pidió **4 decimales** en vez de 2): hi va con 4 decimales en RPubs (U1 y U2) y en
+  las tablas de `/descriptiva/` (`cierra100` en `app.js`, que agrega la fila TOTAL); si aun así sobra o falta 0,0001
+  se ajusta en la clase con mayor resto. En las cuantitativas las clases abiertas van como filas («menor» / «mayor»).
+  **Formato de la conclusión de cada RPubs** (13/12/2026, ejemplo de otro grupo que mandó el equipo): nombre de la
+  variable, moda con cantidad y %, datos faltantes, lo menos frecuente, concentración (débil < 25 % ≤ moderada < 50 % ≤
+  fuerte, solo cualitativas) y «Por todo lo anterior, el comportamiento de la variable resulta **beneficioso /
+  perjudicial** para el proyecto, porque…» (veredicto y razón en `DOCUMENTOS` de `rpubs.py`; cifras calculadas en R).
+  `rpubs.py` renderiza de a 3 documentos: con los 9 seguidos R se cae (segfault). **El menú y el pie se arman en un solo lugar** (`MENU` y `pie` al inicio de
   `docs/assets/app.js`, desde el 22/11/2026): cada HTML trae `<nav id="nav">` vacío (solo el logo, por si no hay JS) y
   `<footer data-nota="…">` con su nota propia. Para agregar o renombrar una página se edita solo `MENU`.
 - **Portada única (22/11/2026, pedido del equipo):** Introducción e Inicio son una sola página (`docs/index.html`):

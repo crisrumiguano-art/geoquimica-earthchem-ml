@@ -1,7 +1,7 @@
 ---
 title: "Inferencia de una variable ordinal (clase según SiO2): modelo geométrico"
 subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
-author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
 date: "Noviembre de 2026"
 output:
   html_document:
@@ -49,9 +49,11 @@ c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))
 posicion <- which(exito)                               # dónde aparece cada ultrabásica
 y <- diff(c(0, posicion)) - 1                          # fracasos antes de cada éxito
 Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # cuántas veces salió 0, 1, 2, ...
-hi <- round(Fo / sum(Fo) * 100, 2)
+hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
 TDF <- data.frame(valor = 0:max(y), ni = Fo, hi)
-knitr::kable(TDF, caption = "Tabla N° 1: distribución de X = porciones de roca antes de la primera ultrabásica")
+TDF_suma <- rbind(TDF, data.frame(valor = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de X = porciones de roca antes de la primera ultrabásica")
 ```
 
 ## 3. Gráfica de distribución de cantidad
