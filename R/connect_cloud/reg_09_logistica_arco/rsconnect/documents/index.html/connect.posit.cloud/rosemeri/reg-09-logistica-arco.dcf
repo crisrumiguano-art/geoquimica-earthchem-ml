@@ -1,0 +1,11 @@
+name: reg-09-logistica-arco
+title: Regresión logística: ¿roca de arco volcánico?
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2728e-5beb-b9e7-469f-4076e0d7c5ff
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a2728e-5beb-b9e7-469f-4076e0d7c5ff
+version: 1

@@ -40,12 +40,14 @@ if (!document.querySelector(".aviso-grande"))
 // aparte (22/11/2026). Se muestra la copia local de docs/rpubs/ (la misma que está en rpubs.com/rosemeri) en un
 // <dialog> modal. Cualquier enlace a rpubs.com/rosemeri/<slug> de cualquier página abre aquí su copia local.
 const RPUBS = new URL("../rpubs/", document.currentScript.src);
+const CONNECT = fetch(new URL("../data/connect_cloud.json", document.currentScript.src)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const visor = document.createElement("dialog");
 visor.className = "visor-rpubs";
 visor.setAttribute("closedby", "any");
 visor.setAttribute("aria-labelledby", "visor-titulo");
 visor.innerHTML = `<div class="visor-barra"><h2 id="visor-titulo"></h2>
-  <a class="visor-ext" target="_blank" rel="noopener">Abrir en RPubs ↗</a>
+  <a class="visor-ext" target="_blank" rel="noopener">RPubs ↗</a>
+  <a class="visor-ext visor-cc" target="_blank" rel="noopener" hidden>Connect Cloud ↗</a>
   <form method="dialog"><button class="visor-cerrar" aria-label="Cerrar">✕</button></form></div>
   <iframe title="Documento de R"></iframe>`;
 document.body.append(visor);
@@ -62,6 +64,9 @@ const archivoRPubs = slug => slug.replace(/^desc-/, "").replaceAll("-", "_") + "
 function abrirRPubs(slug, titulo) {
   visor.querySelector("#visor-titulo").textContent = titulo;
   visor.querySelector(".visor-ext").href = "https://rpubs.com/rosemeri/" + slug;
+  const cc = visor.querySelector(".visor-cc"), doc = archivoRPubs(slug).replace(".html", "");
+  cc.hidden = true;   // copia en Posit Connect Cloud (R/connect_cloud/publicar.R), si existe
+  CONNECT.then(m => { if (m[doc]) { cc.href = m[doc].connect; cc.hidden = false; } });
   visor.querySelector("iframe").src = new URL(archivoRPubs(slug), RPUBS);
   visor.showModal();
 }

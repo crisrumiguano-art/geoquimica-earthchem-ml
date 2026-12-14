@@ -1,0 +1,11 @@
+name: inf-03-poisson-intermedias
+title: Inferencia de una variable discreta (conteo de andesitas): modelo de Poisson
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2728a-ae20-5bb3-2a7b-dfdd248f8c63
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a2728a-ae20-5bb3-2a7b-dfdd248f8c63
+version: 1

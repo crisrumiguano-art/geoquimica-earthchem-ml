@@ -1,0 +1,11 @@
+name: reg-02-potencial-zr-hf
+title: Regresión potencial: circonio y hafnio
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2728c-5cef-706f-92c4-7275e9c9b2ff
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a2728c-5cef-706f-92c4-7275e9c9b2ff
+version: 1

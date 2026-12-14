@@ -1,0 +1,11 @@
+name: desc-02-tipo-de-roca
+title: Tipo de roca
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a27288-0225-dd7a-49a1-8fa8dd895dd0
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a27288-0225-dd7a-49a1-8fa8dd895dd0
+version: 1

@@ -1,0 +1,11 @@
+name: inf-07-beta-mg
+title: Inferencia de Mg# en basaltos: modelo beta
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2728b-ccda-ecc6-6345-aa06ea82e77b
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a2728b-ccda-ecc6-6345-aa06ea82e77b
+version: 1

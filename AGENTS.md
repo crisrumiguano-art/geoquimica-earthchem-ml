@@ -237,7 +237,10 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
   `rsconnect::accounts()` como `rosemeri` / `connect.posit.cloud`). Para publicar un HTML ya renderizado: copiarlo como
   `index.html` a una carpeta fuera del repo y `rsconnect::deployApp(appDir, appFiles = "index.html", appPrimaryDoc =
   "index.html", appName, appTitle, account = "rosemeri", server = "connect.posit.cloud")`; queda público en
-  `https://<id>.share.connect.posit.cloud/`. Prueba: inf_04 en connect.posit.cloud/rosemeri. Desde el 14/12/2026 los ids de
+  `https://<id>.share.connect.posit.cloud/`. Desde el 14/12/2026 **los 25 documentos también están en Connect Cloud**: `Rscript R/connect_cloud/publicar.R
+  [archivo.html …]` publica o actualiza (misma dirección: el registro de cada uno está en `R/connect_cloud/<doc>/rsconnect/`,
+  en git) y escribe `docs/data/connect_cloud.json`; el visor de `app.js` muestra «RPubs ↗» y «Connect Cloud ↗». Al
+  regenerar un RPubs, correr también este script. La tabla de Conclusiones enlaza cada variable a su documento. Desde el 14/12/2026 los ids de
   RPubs de las 7 inferenciales están en `.subidas_rpubs.csv` (las inf_03–07 se borraron y se republicaron con la misma
   dirección).
 - Correcciones del docente (16/11/2026): el aviso «estrictamente académico» va **al inicio** de cada página (dentro de `.hero-in`, desde `app.js`, sin botón de cerrar). El 18/11/2026 se achicó a una franja con borde magma («Proyecto estrictamente académico · FIGEMPA – UCE · sin fines comerciales»): el bloque grande tapaba media pantalla en el celular y repetía el subtítulo. Sigue primero y visible; no volver al bloque grande. Otras correcciones de ese día: el **individuo es la porción de roca**, no el análisis (muestra = porciones de roca registradas en PetDB; variable de individuo = «X de cada una de las porciones de roca…»); se quitó la columna «% dato»; en las cualitativas, dominio = conjunto de categorías posibles y rango = categorías de la base (dict `CUALITATIVAS` en `tabla_variables.py`, sin definiciones largas ni conteos); el grado de alteración se escribe con palabras (fresca, leve, moderada, extensa, casi total, total), no con números.

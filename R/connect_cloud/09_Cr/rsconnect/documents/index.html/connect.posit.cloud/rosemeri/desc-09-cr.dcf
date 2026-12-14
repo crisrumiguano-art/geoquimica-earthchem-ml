@@ -1,0 +1,11 @@
+name: desc-09-cr
+title: Cr
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a27289-c786-995e-4c8d-9ca3fd4a6498
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a27289-c786-995e-4c8d-9ca3fd4a6498
+version: 1

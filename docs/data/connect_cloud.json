@@ -1,0 +1,127 @@
+{
+  "inf_04_normal_SiO2": {
+    "titulo": "Inferencia de SiO2 en basaltos: modelo normal",
+    "rpubs": "https://rpubs.com/rosemeri/inf-04-normal-SiO2",
+    "connect": "https://01a27277-ebe7-5a79-94c8-89ce841df6b1.share.connect.posit.cloud/"
+  },
+  "01_ambiente_tectonico": {
+    "titulo": "Ambiente tectónico agrupado",
+    "rpubs": "https://rpubs.com/rosemeri/desc-01-ambiente-tectonico",
+    "connect": "https://01a27287-b1ee-a3f2-96e7-c90013c6cb4c.share.connect.posit.cloud/"
+  },
+  "02_tipo_de_roca": {
+    "titulo": "Tipo de roca",
+    "rpubs": "https://rpubs.com/rosemeri/desc-02-tipo-de-roca",
+    "connect": "https://01a27288-0225-dd7a-49a1-8fa8dd895dd0.share.connect.posit.cloud/"
+  },
+  "03_clase_SiO2": {
+    "titulo": "Clase según SiO2",
+    "rpubs": "https://rpubs.com/rosemeri/desc-03-clase-SiO2",
+    "connect": "https://01a27288-45a6-1df2-1e5c-591e8d167a4c.share.connect.posit.cloud/"
+  },
+  "04_grado_de_alteracion": {
+    "titulo": "Grado de alteración",
+    "rpubs": "https://rpubs.com/rosemeri/desc-04-grado-de-alteracion",
+    "connect": "https://01a27288-8ef9-0409-5bd0-5f83b070ac27.share.connect.posit.cloud/"
+  },
+  "05_anio_de_publicacion": {
+    "titulo": "Año de publicación",
+    "rpubs": "https://rpubs.com/rosemeri/desc-05-anio-de-publicacion",
+    "connect": "https://01a27288-d168-feaf-25e7-987c4ece21c8.share.connect.posit.cloud/"
+  },
+  "06_numero_de_analitos": {
+    "titulo": "Número de analitos",
+    "rpubs": "https://rpubs.com/rosemeri/desc-06-numero-de-analitos",
+    "connect": "https://01a27289-1205-eb41-e793-149e1704dbc0.share.connect.posit.cloud/"
+  },
+  "07_SiO2": {
+    "titulo": "SiO2",
+    "rpubs": "https://rpubs.com/rosemeri/desc-07-SiO2",
+    "connect": "https://01a27289-51fb-8838-9a20-9ac7c91edc81.share.connect.posit.cloud/"
+  },
+  "08_MgO": {
+    "titulo": "MgO",
+    "rpubs": "https://rpubs.com/rosemeri/desc-08-MgO",
+    "connect": "https://01a27289-9062-0c2c-d031-d5d42cbe8aef.share.connect.posit.cloud/"
+  },
+  "09_Cr": {
+    "titulo": "Cr",
+    "rpubs": "https://rpubs.com/rosemeri/desc-09-Cr",
+    "connect": "https://01a27289-c786-995e-4c8d-9ca3fd4a6498.share.connect.posit.cloud/"
+  },
+  "inf_01_binomial_ambiente": {
+    "titulo": "Inferencia de una variable nominal (ambiente tectónico): modelo binomial",
+    "rpubs": "https://rpubs.com/rosemeri/inf-01-binomial-ambiente",
+    "connect": "https://01a2728a-17c2-bc0c-4a65-1e7a8adce0da.share.connect.posit.cloud/"
+  },
+  "inf_02_geometrica_ultrabasica": {
+    "titulo": "Inferencia de una variable ordinal (clase según SiO2): modelo geométrico",
+    "rpubs": "https://rpubs.com/rosemeri/inf-02-geometrica-ultrabasica",
+    "connect": "https://01a2728a-5caa-0f11-b11f-6d3a9c92c6cf.share.connect.posit.cloud/"
+  },
+  "inf_03_poisson_intermedias": {
+    "titulo": "Inferencia de una variable discreta (conteo de andesitas): modelo de Poisson",
+    "rpubs": "https://rpubs.com/rosemeri/inf-03-poisson-intermedias",
+    "connect": "https://01a2728a-ae20-5bb3-2a7b-dfdd248f8c63.share.connect.posit.cloud/"
+  },
+  "inf_05_lognormal_Zr": {
+    "titulo": "Inferencia de Zr en basaltos: modelo log-normal",
+    "rpubs": "https://rpubs.com/rosemeri/inf-05-lognormal-Zr",
+    "connect": "https://01a2728b-3def-0a69-f3c2-c1f910402d62.share.connect.posit.cloud/"
+  },
+  "inf_06_exponencial_K2O": {
+    "titulo": "Inferencia de K2O en basaltos: modelo exponencial",
+    "rpubs": "https://rpubs.com/rosemeri/inf-06-exponencial-K2O",
+    "connect": "https://01a2728b-88ad-c096-06fa-e9cb9363788b.share.connect.posit.cloud/"
+  },
+  "inf_07_beta_Mg": {
+    "titulo": "Inferencia de Mg# en basaltos: modelo beta",
+    "rpubs": "https://rpubs.com/rosemeri/inf-07-beta-Mg",
+    "connect": "https://01a2728b-ccda-ecc6-6345-aa06ea82e77b.share.connect.posit.cloud/"
+  },
+  "reg_01_lineal_La_Ce": {
+    "titulo": "Regresión lineal: lantano y cerio",
+    "rpubs": "https://rpubs.com/rosemeri/reg-01-lineal-La-Ce",
+    "connect": "https://01a2728c-180a-61e3-4ac2-0c0c65c44ae7.share.connect.posit.cloud/"
+  },
+  "reg_02_potencial_Zr_Hf": {
+    "titulo": "Regresión potencial: circonio y hafnio",
+    "rpubs": "https://rpubs.com/rosemeri/reg-02-potencial-Zr-Hf",
+    "connect": "https://01a2728c-5cef-706f-92c4-7275e9c9b2ff.share.connect.posit.cloud/"
+  },
+  "reg_03_exponencial_SiO2_MgO": {
+    "titulo": "Regresión exponencial: sílice y magnesio",
+    "rpubs": "https://rpubs.com/rosemeri/reg-03-exponencial-SiO2-MgO",
+    "connect": "https://01a2728c-ab06-e10f-d32f-9173cd9fe076.share.connect.posit.cloud/"
+  },
+  "reg_04_logaritmica_MgO_SiO2": {
+    "titulo": "Regresión logarítmica: magnesio y sílice",
+    "rpubs": "https://rpubs.com/rosemeri/reg-04-logaritmica-MgO-SiO2",
+    "connect": "https://01a2728c-e8b2-3239-a44b-79d2586b7974.share.connect.posit.cloud/"
+  },
+  "reg_05_polinomica_MgO_CaO": {
+    "titulo": "Regresión polinómica: magnesio y calcio",
+    "rpubs": "https://rpubs.com/rosemeri/reg-05-polinomica-MgO-CaO",
+    "connect": "https://01a2728d-3882-4565-5996-8f030c7d5ceb.share.connect.posit.cloud/"
+  },
+  "reg_06_multiple_Nd": {
+    "titulo": "Regresión lineal múltiple: neodimio, lantano y samario",
+    "rpubs": "https://rpubs.com/rosemeri/reg-06-multiple-Nd",
+    "connect": "https://01a2728d-886a-82a1-87e4-12a6cd16315d.share.connect.posit.cloud/"
+  },
+  "reg_07_serie_de_tiempo": {
+    "titulo": "Serie de tiempo: análisis publicados por año",
+    "rpubs": "https://rpubs.com/rosemeri/reg-07-serie-de-tiempo",
+    "connect": "https://01a2728d-c6ed-3f96-bb69-9a7e447fb007.share.connect.posit.cloud/"
+  },
+  "reg_08_multivariado": {
+    "titulo": "Estadística multivariable: correlación, componentes principales y grupos",
+    "rpubs": "https://rpubs.com/rosemeri/reg-08-multivariado",
+    "connect": "https://01a2728e-161e-3d65-9a5e-bebbc6219248.share.connect.posit.cloud/"
+  },
+  "reg_09_logistica_arco": {
+    "titulo": "Regresión logística: ¿roca de arco volcánico?",
+    "rpubs": "https://rpubs.com/rosemeri/reg-09-logistica-arco",
+    "connect": "https://01a2728e-5beb-b9e7-469f-4076e0d7c5ff.share.connect.posit.cloud/"
+  }
+}

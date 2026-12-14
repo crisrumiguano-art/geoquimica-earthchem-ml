@@ -1,0 +1,11 @@
+name: reg-06-multiple-nd
+title: Regresión lineal múltiple: neodimio, lantano y samario
+username: rosemeri
+account: rosemeri
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a2728d-886a-82a1-87e4-12a6cd16315d
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/rosemeri/content/01a2728d-886a-82a1-87e4-12a6cd16315d
+version: 1
