@@ -25,32 +25,23 @@ CONTEXTO = "en las porciones de roca de EarthChem PetDB (1932-2025)"
 # archivo, nombre de la variable, tipo, script de R/graficos, etiqueta del eje, conclusión fija
 DOCUMENTOS = [
     ("01_ambiente_tectonico", "Ambiente tectónico agrupado", "nominal", "01", "Ambiente tectónico",
-     "La base está dominada por rocas del fondo oceánico: PetDB nació para compilar la petrología de dorsales y "
-     "corteza oceánica, así que esta proporción describe la compilación y no a la Tierra entera."),
+     "**Lo más frecuente:** dorsal y corteza oceánica (41,8 %). **Lo menos frecuente:** mixto (1,3 %). **Perjudica:** falta corteza continental, donde está la minería."),
     ("02_tipo_de_roca", "Tipo de roca", "nominal", "02", "Tipo de roca",
-     "Predominan las rocas ígneas volcánicas máficas (basaltos), coherente con el peso de las dorsales en la base; "
-     "las categorías con menos de 1 % se agrupan en «otros» para que las gráficas se puedan leer."),
+     "**Lo más frecuente:** volcánica máfica (55,3 %). **Lo menos frecuente:** volcánica félsica (1,3 %). **Beneficia:** el basalto queda bien descrito."),
     ("03_clase_SiO2", "Clase según SiO2", "ordinal", "03", "Clase según SiO2",
-     "La mayoría de las rocas son básicas (45 a 52 % de SiO2), es decir basaltos y gabros, las rocas más comunes de "
-     "la corteza oceánica. Al ser ordinal, la tabla lleva frecuencias acumuladas y tiene mediana."),
+     "**Lo más frecuente:** básica (52,1 %). **Lo menos frecuente:** ácida (15,3 %). **Perjudica:** hay pocas rocas ácidas, ligadas a pórfidos de cobre y oro."),
     ("04_grado_de_alteracion", "Grado de alteración", "ordinal", "04", "Grado de alteración",
-     "Casi la mitad de las rocas con dato de alteración está fresca. Las rocas muy alteradas se deben usar con "
-     "cuidado en los elementos que el agua mueve con facilidad (K, Rb, Ba)."),
+     "**Lo más frecuente:** fresca (46,9 %). **Lo menos frecuente:** total (0,5 %). **Beneficia:** casi la mitad conserva su química original."),
     ("05_anio_de_publicacion", "Año de publicación", "discreta", "05", "Año de publicación",
-     "La mayor parte de los datos es posterior a 1990: la producción creció con las técnicas modernas de laboratorio "
-     "(ICP-MS). El año es discreto, pero se agrupa en intervalos porque toma muchos valores distintos."),
+     "**Lo más frecuente:** 2010 a 2020 (24,3 %). **Lo menos frecuente:** antes de 1950 (0,01 %). **Beneficia:** los datos son recientes, con métodos modernos."),
     ("06_numero_de_analitos", "Número de analitos", "discreta", "06", "Número de analitos",
-     "Muchas porciones de roca tienen pocos analitos: no todas tienen un análisis completo. Por eso, al comparar dos "
-     "elementos se usan solo las filas que tienen ambos datos, sin inventar los que faltan."),
+     "**Lo más frecuente:** 0 a 5 analitos (38,9 %). **Lo menos frecuente:** 75 a 80 analitos (0,02 %). **Perjudica:** muchas muestras tienen pocos datos."),
     ("07_SiO2", "SiO2", "continua", "08", "SiO2 (wt%)",
-     "El SiO2 se concentra en el rango basáltico (45 a 52 %). Los valores fuera del rango típico son otras rocas "
-     "(peridotitas, riolitas), no errores: se cuentan en clases abiertas y no se borran."),
+     "**Lo más frecuente:** 48 a 50 % (20,7 %). **Lo menos frecuente:** 36 a 38 % (0,8 %). **Beneficia:** la media (49,7 %) es representativa."),
     ("08_MgO", "MgO", "continua", "11", "MgO (wt%)",
-     "El MgO tiene cola hacia valores altos: las peridotitas del manto (más de 35 % de MgO) se suman a los "
-     "basaltos (unos 7 a 10 %). No son errores sino otra roca, por eso no se borran."),
+     "**Lo más frecuente:** 6 a 8 % (24,0 %). **Lo menos frecuente:** 18 a 20 % (0,8 %). **Perjudica:** las peridotitas suben la media."),
     ("09_Cr", "Cr", "continua", "14", "log10 Cr (ppm)",
-     "El cromo varía en varios órdenes de magnitud (de menos de 1 ppm a cromititas con más de 10 000 ppm), por eso "
-     "se analiza en log10. En esa escala la distribución es mucho más simétrica."),
+     "**Lo más frecuente:** 250 a 400 ppm (19,8 %). **Lo menos frecuente:** más de 6 300 ppm (0,4 %). **Beneficia:** los valores altos indican posible cromita."),
 ]
 TIPO_LARGO = {"nominal": "cualitativa nominal", "ordinal": "cualitativa ordinal",
               "discreta": "cuantitativa discreta", "continua": "cuantitativa continua"}
@@ -95,6 +86,40 @@ def bloque(secs, *prefijos):
     while lineas and not lineas[-1].strip():
         lineas.pop()
     return "\n".join(lineas)
+
+
+AJ_CUALI = '''# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías
+# con mayor resto al redondear (método del mayor resto)
+exacto <- ni / sum(ni) * 100
+hi <- floor(round(exacto * 100, 6)) / 100
+faltan <- round((100 - sum(hi)) * 100)
+mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
+hi[mayor_resto] <- hi[mayor_resto] + 0.01
+TDF$hi <- hi
+'''
+
+AJ_CUANTI = r'''# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las clases
+# con mayor resto al redondear (método del mayor resto). Se cuentan también las clases abiertas.
+exacto <- todos / n * 100
+hi_todos <- floor(round(exacto * 100, 6)) / 100
+faltan <- round((100 - sum(hi_todos)) * 100)
+mayor_resto <- order(exacto - hi_todos, decreasing = TRUE)[seq_len(faltan)]
+hi_todos[mayor_resto] <- hi_todos[mayor_resto] + 0.01
+hi <- hi_todos[cerradas]
+TDF$hi <- hi
+
+# Tabla para mostrar: las clases abiertas van como filas (no se borra ningún dato)
+TDF_suma <- data.frame(Li = as.character(Li), Ls = as.character(Ls), MC = MC, ni = ni, hi = hi,
+                       Ni_asc = Ni_asc, Ni_dsc = Ni_dsc, Hi_asc = Hi_asc, Hi_dsc = Hi_dsc)
+if (abajo > 0) TDF_suma <- rbind(data.frame(Li = "menor", Ls = as.character(Li[1]), MC = NA, ni = abajo,
+                       hi = hi_todos[1], Ni_asc = abajo, Ni_dsc = n, Hi_asc = round(abajo / n * 100, 2),
+                       Hi_dsc = 100), TDF_suma)
+if (arriba > 0) TDF_suma <- rbind(TDF_suma, data.frame(Li = as.character(Ls[k]), Ls = "mayor", MC = NA,
+                       ni = arriba, hi = hi_todos[k + 2], Ni_asc = n, Ni_dsc = arriba, Hi_asc = 100,
+                       Hi_dsc = round(arriba / n * 100, 2)))
+TDF_suma <- rbind(TDF_suma, data.frame(Li = "TOTAL", Ls = NA, MC = NA, ni = n, hi = sum(hi_todos),
+                       Ni_asc = NA, Ni_dsc = NA, Hi_asc = NA, Hi_dsc = NA))
+'''
 
 
 def chunk(codigo, opciones=""):
@@ -170,7 +195,7 @@ def graficas_cuantitativa(nombre, eje):
     alto = ", fig.width = 9, fig.height = 6"
     return ["## 5. Gráficas",
             "Los datos de las clases abiertas (fuera del rango típico) no entran en el histograma ni en el polígono, "
-            "pero sí en las ojivas y en el diagrama de caja.",
+            "pero sí en las ojivas y en el diagrama de caja.\n",
             "### 5.1 Histograma",
             chunk(f"""# =========================
 # HISTOGRAMA
@@ -277,10 +302,10 @@ dim(base)    # 159 760 porciones de roca y 75 variables"""),
     if cuali:
         calculo = bloque(secs, "Tabla de frecuencias")
         if tipo == "ordinal":
-            total = ('TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = 100, Ni = NA, Hi = NA))\n'
+            total = (AJ_CUALI + 'TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi), Ni = NA, Hi = NA))\n'
                      'colnames(TDF_suma) <- c("' + eje + '", "ni", "hi(%)", "Ni", "Hi(%)")')
         else:
-            total = ('TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = 100))\n'
+            total = (AJ_CUALI + 'TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))\n'
                      'colnames(TDF_suma) <- c("' + eje + '", "ni", "hi(%)")')
         p.append(chunk("# =========================\n# TABLA DE FRECUENCIAS\n# =========================\n"
                        + calculo + "\n" + total + "\n\n" + gt("TDF_suma", 1, sub)))
@@ -292,12 +317,8 @@ dim(base)    # 159 760 porciones de roca y 75 variables"""),
             p.append("El número de intervalos sale de la regla de Sturges, k = 1 + 3,3·log10(n), con una amplitud "
                      "redonda para que los límites sean fáciles de leer.")
         calculo = bloque(secs, "Límites", "Intervalos", "Frecuencias")
-        total = ('TDF_suma <- rbind(TDF, data.frame(Li = NA, Ls = NA, MC = NA, ni = sum(ni), hi = sum(hi),\n'
-                 '                                   Ni_asc = NA, Ni_dsc = NA, Hi_asc = NA, Hi_dsc = NA))\n'
-                 'TDF_suma$Li[k + 1] <- "TOTAL"\n'
-                 'colnames(TDF_suma) <- c("Li", "Ls", "MC", "ni", "hi(%)", "Ni asc", "Ni desc", "Hi asc(%)", "Hi desc(%)")')
-        nota = ('\n\n# Clases abiertas: datos fuera de los intervalos (no se borra ninguno)\n'
-                'c(menores = abajo, mayores = arriba)')
+        total = (AJ_CUANTI + 'colnames(TDF_suma) <- c("Li", "Ls", "MC", "ni", "hi(%)", "Ni asc", "Ni desc", "Hi asc(%)", "Hi desc(%)")')
+        nota = ""
         p.append(chunk("# =========================\n# TABLA DE FRECUENCIAS\n# =========================\n"
                        + calculo + "\n" + total + "\n\n" + gt("TDF_suma", 1, sub) + nota))
 
@@ -369,22 +390,7 @@ tabla_indicadores <- data.frame(
                    ", include = FALSE"))
 
     p.append("## 7. Conclusión")
-    if cuali:
-        texto = ("El valor más frecuente (moda) de la variable " + minus(variable) + " es **`r res$moda`**, con el "
-                 "`r f(res$hi_max)` % de las `r f(res$n, 0)` porciones de roca con dato, repartidas en `r res$k` "
-                 "categorías. " + conclusion)
-    else:
-        log = "Cr" in variable
-        unidad = {"discreta": "" if "Año" in variable else " analitos"}.get(tipo, " ppm" if log else " %")
-        texto = (f"Se analizaron `r f(res$n, 0)` porciones de roca con dato. La mediana es "
-                 f"`r f({'10^res$mediana' if log else 'res$mediana'})`{unidad}"
-                 + (" (en log10, la escala del análisis, `r f(res$mediana)`)" if log else "")
-                 + ", el coeficiente de variación es `r f(res$cv)` % y la asimetría es `r f(res$asim)` "
-                 "(`r if (res$asim > 0) \"cola hacia los valores altos\" else \"cola hacia los valores bajos\"`). "
-                 "Hay `r f(res$atipicos, 0)` valores atípicos según la regla intercuartílica; no se borran. ")
-        if tipo == "continua":
-            texto += "El error de agrupación de la media es `r f(res$err)` %. "
-        texto += conclusion
+    texto = conclusion
     p.append(texto)
     return "\n".join(p) + "\n"
 

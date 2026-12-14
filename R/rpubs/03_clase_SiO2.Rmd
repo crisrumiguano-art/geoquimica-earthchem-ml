@@ -65,7 +65,15 @@ hi <- round(ni / sum(ni) * 100, 2)           # frecuencia relativa (%)
 Ni <- cumsum(ni)                             # acumulada absoluta (solo ordinales)
 Hi <- round(cumsum(ni) / sum(ni) * 100, 2)   # acumulada relativa (%)
 TDF <- data.frame(categoria, ni, hi, Ni, Hi)
-TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = 100, Ni = NA, Hi = NA))
+# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías
+# con mayor resto al redondear (método del mayor resto)
+exacto <- ni / sum(ni) * 100
+hi <- floor(round(exacto * 100, 6)) / 100
+faltan <- round((100 - sum(hi)) * 100)
+mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
+hi[mayor_resto] <- hi[mayor_resto] + 0.01
+TDF$hi <- hi
+TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi), Ni = NA, Hi = NA))
 colnames(TDF_suma) <- c("Clase según SiO2", "ni", "hi(%)", "Ni", "Hi(%)")
 
 TDF_suma %>%
@@ -229,4 +237,4 @@ res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 ```
 
 ## 7. Conclusión
-El valor más frecuente (moda) de la variable clase según SiO2 es **`r res$moda`**, con el `r f(res$hi_max)` % de las `r f(res$n, 0)` porciones de roca con dato, repartidas en `r res$k` categorías. La mayoría de las rocas son básicas (45 a 52 % de SiO2), es decir basaltos y gabros, las rocas más comunes de la corteza oceánica. Al ser ordinal, la tabla lleva frecuencias acumuladas y tiene mediana.
+**Lo más frecuente:** básica (52,1 %). **Lo menos frecuente:** ácida (15,3 %). **Perjudica:** hay pocas rocas ácidas, ligadas a pórfidos de cobre y oro.

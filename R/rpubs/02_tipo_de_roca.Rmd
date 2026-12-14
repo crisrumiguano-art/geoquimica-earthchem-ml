@@ -67,7 +67,15 @@ categoria <- names(conteo)
 ni <- as.vector(conteo)                      # frecuencia absoluta
 hi <- round(ni / sum(ni) * 100, 2)           # frecuencia relativa (%)
 TDF <- data.frame(categoria, ni, hi)         # nominal: sin acumuladas (no hay orden)
-TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = 100))
+# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías
+# con mayor resto al redondear (método del mayor resto)
+exacto <- ni / sum(ni) * 100
+hi <- floor(round(exacto * 100, 6)) / 100
+faltan <- round((100 - sum(hi)) * 100)
+mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
+hi[mayor_resto] <- hi[mayor_resto] + 0.01
+TDF$hi <- hi
+TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))
 colnames(TDF_suma) <- c("Tipo de roca", "ni", "hi(%)")
 
 TDF_suma %>%
@@ -231,4 +239,4 @@ res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 ```
 
 ## 7. Conclusión
-El valor más frecuente (moda) de la variable tipo de roca es **`r res$moda`**, con el `r f(res$hi_max)` % de las `r f(res$n, 0)` porciones de roca con dato, repartidas en `r res$k` categorías. Predominan las rocas ígneas volcánicas máficas (basaltos), coherente con el peso de las dorsales en la base; las categorías con menos de 1 % se agrupan en «otros» para que las gráficas se puedan leer.
+**Lo más frecuente:** volcánica máfica (55,3 %). **Lo menos frecuente:** volcánica félsica (1,3 %). **Beneficia:** el basalto queda bien descrito.

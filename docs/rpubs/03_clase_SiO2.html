@@ -1625,42 +1625,50 @@ los vacíos (vacío = no medido).</p>
 <span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>Ni <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(ni)                             <span class="co"># acumulada absoluta (solo ordinales)</span></span>
 <span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>Hi <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">cumsum</span>(ni) <span class="sc">/</span> <span class="fu">sum</span>(ni) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)   <span class="co"># acumulada relativa (%)</span></span>
 <span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>TDF <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(categoria, ni, hi, Ni, Hi)</span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>TDF_suma <span class="ot">&lt;-</span> <span class="fu">rbind</span>(TDF, <span class="fu">data.frame</span>(<span class="at">categoria =</span> <span class="st">&quot;TOTAL&quot;</span>, <span class="at">ni =</span> <span class="fu">sum</span>(ni), <span class="at">hi =</span> <span class="dv">100</span>, <span class="at">Ni =</span> <span class="cn">NA</span>, <span class="at">Hi =</span> <span class="cn">NA</span>))</span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="fu">colnames</span>(TDF_suma) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Clase según SiO2&quot;</span>, <span class="st">&quot;ni&quot;</span>, <span class="st">&quot;hi(%)&quot;</span>, <span class="st">&quot;Ni&quot;</span>, <span class="st">&quot;Hi(%)&quot;</span>)</span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>TDF_suma <span class="sc">%&gt;%</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="fu">sub_missing</span>(<span class="at">missing_text =</span> <span class="st">&quot;&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">md</span>(<span class="st">&quot;*Tabla Nro. 1*&quot;</span>),</span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">md</span>(<span class="st">&quot;**Distribución de frecuencias de clase según SiO2 en las porciones de roca de EarthChem PetDB (1932-2025)**&quot;</span>)</span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>  <span class="fu">tab_source_note</span>(<span class="at">source_note =</span> <span class="fu">md</span>(<span class="st">&quot;Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>  <span class="fu">tab_options</span>(</span>
-<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>    <span class="at">table.border.top.color =</span> <span class="st">&quot;black&quot;</span>,</span>
-<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>    <span class="at">table.border.bottom.color =</span> <span class="st">&quot;black&quot;</span>,</span>
-<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>    <span class="at">column_labels.border.top.color =</span> <span class="st">&quot;black&quot;</span>,</span>
-<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>    <span class="at">column_labels.border.bottom.color =</span> <span class="st">&quot;black&quot;</span>,</span>
-<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>    <span class="at">column_labels.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
-<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a>    <span class="at">row.striping.include_table_body =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>    <span class="at">heading.border.bottom.color =</span> <span class="st">&quot;black&quot;</span>,</span>
-<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a>    <span class="at">heading.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
-<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a>    <span class="at">table_body.hlines.color =</span> <span class="st">&quot;gray&quot;</span></span>
-<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>  )</span></code></pre></div>
-<div id="gnjenkuybl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#gnjenkuybl table {
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co"># Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co"># con mayor resto al redondear (método del mayor resto)</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>exacto <span class="ot">&lt;-</span> ni <span class="sc">/</span> <span class="fu">sum</span>(ni) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>hi <span class="ot">&lt;-</span> <span class="fu">floor</span>(<span class="fu">round</span>(exacto <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">6</span>)) <span class="sc">/</span> <span class="dv">100</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>faltan <span class="ot">&lt;-</span> <span class="fu">round</span>((<span class="dv">100</span> <span class="sc">-</span> <span class="fu">sum</span>(hi)) <span class="sc">*</span> <span class="dv">100</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>mayor_resto <span class="ot">&lt;-</span> <span class="fu">order</span>(exacto <span class="sc">-</span> hi, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="fu">seq_len</span>(faltan)]</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>hi[mayor_resto] <span class="ot">&lt;-</span> hi[mayor_resto] <span class="sc">+</span> <span class="fl">0.01</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>TDF<span class="sc">$</span>hi <span class="ot">&lt;-</span> hi</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>TDF_suma <span class="ot">&lt;-</span> <span class="fu">rbind</span>(TDF, <span class="fu">data.frame</span>(<span class="at">categoria =</span> <span class="st">&quot;TOTAL&quot;</span>, <span class="at">ni =</span> <span class="fu">sum</span>(ni), <span class="at">hi =</span> <span class="fu">sum</span>(hi), <span class="at">Ni =</span> <span class="cn">NA</span>, <span class="at">Hi =</span> <span class="cn">NA</span>))</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">colnames</span>(TDF_suma) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Clase según SiO2&quot;</span>, <span class="st">&quot;ni&quot;</span>, <span class="st">&quot;hi(%)&quot;</span>, <span class="st">&quot;Ni&quot;</span>, <span class="st">&quot;Hi(%)&quot;</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>TDF_suma <span class="sc">%&gt;%</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>  <span class="fu">sub_missing</span>(<span class="at">missing_text =</span> <span class="st">&quot;&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">md</span>(<span class="st">&quot;*Tabla Nro. 1*&quot;</span>),</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">md</span>(<span class="st">&quot;**Distribución de frecuencias de clase según SiO2 en las porciones de roca de EarthChem PetDB (1932-2025)**&quot;</span>)</span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>  <span class="fu">tab_source_note</span>(<span class="at">source_note =</span> <span class="fu">md</span>(<span class="st">&quot;Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a>  <span class="fu">tab_options</span>(</span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a>    <span class="at">table.border.top.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>    <span class="at">table.border.bottom.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a>    <span class="at">column_labels.border.top.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a>    <span class="at">column_labels.border.bottom.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a>    <span class="at">column_labels.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a>    <span class="at">row.striping.include_table_body =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a>    <span class="at">heading.border.bottom.color =</span> <span class="st">&quot;black&quot;</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a>    <span class="at">heading.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a>    <span class="at">table_body.hlines.color =</span> <span class="st">&quot;gray&quot;</span></span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a>  )</span></code></pre></div>
+<div id="jfznbovewt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#jfznbovewt table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#gnjenkuybl thead, #gnjenkuybl tbody, #gnjenkuybl tfoot, #gnjenkuybl tr, #gnjenkuybl td, #gnjenkuybl th {
+#jfznbovewt thead, #jfznbovewt tbody, #jfznbovewt tfoot, #jfznbovewt tr, #jfznbovewt td, #jfznbovewt th {
 border-style: none;
 }
-#gnjenkuybl p {
+#jfznbovewt p {
 margin: 0;
 padding: 0;
 }
-#gnjenkuybl .gt_table {
+#jfznbovewt .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -1685,11 +1693,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#gnjenkuybl .gt_caption {
+#jfznbovewt .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#gnjenkuybl .gt_title {
+#jfznbovewt .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -1700,7 +1708,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#gnjenkuybl .gt_subtitle {
+#jfznbovewt .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -1711,7 +1719,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#gnjenkuybl .gt_heading {
+#jfznbovewt .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -1722,12 +1730,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#gnjenkuybl .gt_bottom_border {
+#jfznbovewt .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
 }
-#gnjenkuybl .gt_col_headings {
+#jfznbovewt .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #000000;
@@ -1741,7 +1749,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#gnjenkuybl .gt_col_heading {
+#jfznbovewt .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1760,7 +1768,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#gnjenkuybl .gt_column_spanner_outer {
+#jfznbovewt .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1771,13 +1779,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#gnjenkuybl .gt_column_spanner_outer:first-child {
+#jfznbovewt .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#gnjenkuybl .gt_column_spanner_outer:last-child {
+#jfznbovewt .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#gnjenkuybl .gt_column_spanner {
+#jfznbovewt .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
@@ -1788,10 +1796,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#gnjenkuybl .gt_spanner_row {
+#jfznbovewt .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#gnjenkuybl .gt_group_heading {
+#jfznbovewt .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1816,7 +1824,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#gnjenkuybl .gt_empty_group_heading {
+#jfznbovewt .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -1830,13 +1838,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#gnjenkuybl .gt_from_md > :first-child {
+#jfznbovewt .gt_from_md > :first-child {
 margin-top: 0;
 }
-#gnjenkuybl .gt_from_md > :last-child {
+#jfznbovewt .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#gnjenkuybl .gt_row {
+#jfznbovewt .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1854,7 +1862,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#gnjenkuybl .gt_stub {
+#jfznbovewt .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1866,7 +1874,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#gnjenkuybl .gt_stub_row_group {
+#jfznbovewt .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1879,13 +1887,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#gnjenkuybl .gt_row_group_first td {
+#jfznbovewt .gt_row_group_first td {
 border-top-width: 2px;
 }
-#gnjenkuybl .gt_row_group_first th {
+#jfznbovewt .gt_row_group_first th {
 border-top-width: 2px;
 }
-#gnjenkuybl .gt_summary_row {
+#jfznbovewt .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -1894,14 +1902,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#gnjenkuybl .gt_first_summary_row {
+#jfznbovewt .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#gnjenkuybl .gt_first_summary_row.thick {
+#jfznbovewt .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#gnjenkuybl .gt_last_summary_row {
+#jfznbovewt .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1910,7 +1918,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#gnjenkuybl .gt_grand_summary_row {
+#jfznbovewt .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -1919,7 +1927,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#gnjenkuybl .gt_first_grand_summary_row {
+#jfznbovewt .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1928,7 +1936,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#gnjenkuybl .gt_last_grand_summary_row_top {
+#jfznbovewt .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1937,10 +1945,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#gnjenkuybl .gt_striped {
+#jfznbovewt .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#gnjenkuybl .gt_table_body {
+#jfznbovewt .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -1948,7 +1956,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#gnjenkuybl .gt_footnotes {
+#jfznbovewt .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -1961,7 +1969,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#gnjenkuybl .gt_footnote {
+#jfznbovewt .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -1969,7 +1977,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#gnjenkuybl .gt_sourcenotes {
+#jfznbovewt .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -1982,64 +1990,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#gnjenkuybl .gt_sourcenote {
+#jfznbovewt .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#gnjenkuybl .gt_left {
+#jfznbovewt .gt_left {
 text-align: left;
 }
-#gnjenkuybl .gt_center {
+#jfznbovewt .gt_center {
 text-align: center;
 }
-#gnjenkuybl .gt_right {
+#jfznbovewt .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#gnjenkuybl .gt_font_normal {
+#jfznbovewt .gt_font_normal {
 font-weight: normal;
 }
-#gnjenkuybl .gt_font_bold {
+#jfznbovewt .gt_font_bold {
 font-weight: bold;
 }
-#gnjenkuybl .gt_font_italic {
+#jfznbovewt .gt_font_italic {
 font-style: italic;
 }
-#gnjenkuybl .gt_super {
+#jfznbovewt .gt_super {
 font-size: 65%;
 }
-#gnjenkuybl .gt_footnote_marks {
+#jfznbovewt .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#gnjenkuybl .gt_asterisk {
+#jfznbovewt .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#gnjenkuybl .gt_indent_1 {
+#jfznbovewt .gt_indent_1 {
 text-indent: 5px;
 }
-#gnjenkuybl .gt_indent_2 {
+#jfznbovewt .gt_indent_2 {
 text-indent: 10px;
 }
-#gnjenkuybl .gt_indent_3 {
+#jfznbovewt .gt_indent_3 {
 text-indent: 15px;
 }
-#gnjenkuybl .gt_indent_4 {
+#jfznbovewt .gt_indent_4 {
 text-indent: 20px;
 }
-#gnjenkuybl .gt_indent_5 {
+#jfznbovewt .gt_indent_5 {
 text-indent: 25px;
 }
-#gnjenkuybl .katex-display {
+#jfznbovewt .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#gnjenkuybl div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#jfznbovewt div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -2225,20 +2233,20 @@ ordinal, la mediana. El resto queda con «-».</p>
 <span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a>    <span class="at">heading.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
 <span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a>    <span class="at">table_body.hlines.color =</span> <span class="st">&quot;gray&quot;</span></span>
 <span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a>  )</span></code></pre></div>
-<div id="uvwnwabcnq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#uvwnwabcnq table {
+<div id="cdxzxvzgvz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#cdxzxvzgvz table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#uvwnwabcnq thead, #uvwnwabcnq tbody, #uvwnwabcnq tfoot, #uvwnwabcnq tr, #uvwnwabcnq td, #uvwnwabcnq th {
+#cdxzxvzgvz thead, #cdxzxvzgvz tbody, #cdxzxvzgvz tfoot, #cdxzxvzgvz tr, #cdxzxvzgvz td, #cdxzxvzgvz th {
 border-style: none;
 }
-#uvwnwabcnq p {
+#cdxzxvzgvz p {
 margin: 0;
 padding: 0;
 }
-#uvwnwabcnq .gt_table {
+#cdxzxvzgvz .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -2263,11 +2271,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_caption {
+#cdxzxvzgvz .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#uvwnwabcnq .gt_title {
+#cdxzxvzgvz .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -2278,7 +2286,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#uvwnwabcnq .gt_subtitle {
+#cdxzxvzgvz .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -2289,7 +2297,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#uvwnwabcnq .gt_heading {
+#cdxzxvzgvz .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -2300,12 +2308,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_bottom_border {
+#cdxzxvzgvz .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
 }
-#uvwnwabcnq .gt_col_headings {
+#cdxzxvzgvz .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #000000;
@@ -2319,7 +2327,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_col_heading {
+#cdxzxvzgvz .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2338,7 +2346,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#uvwnwabcnq .gt_column_spanner_outer {
+#cdxzxvzgvz .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2349,13 +2357,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#uvwnwabcnq .gt_column_spanner_outer:first-child {
+#cdxzxvzgvz .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#uvwnwabcnq .gt_column_spanner_outer:last-child {
+#cdxzxvzgvz .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#uvwnwabcnq .gt_column_spanner {
+#cdxzxvzgvz .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
@@ -2366,10 +2374,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#uvwnwabcnq .gt_spanner_row {
+#cdxzxvzgvz .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#uvwnwabcnq .gt_group_heading {
+#cdxzxvzgvz .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2394,7 +2402,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#uvwnwabcnq .gt_empty_group_heading {
+#cdxzxvzgvz .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -2408,13 +2416,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#uvwnwabcnq .gt_from_md > :first-child {
+#cdxzxvzgvz .gt_from_md > :first-child {
 margin-top: 0;
 }
-#uvwnwabcnq .gt_from_md > :last-child {
+#cdxzxvzgvz .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#uvwnwabcnq .gt_row {
+#cdxzxvzgvz .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2432,7 +2440,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#uvwnwabcnq .gt_stub {
+#cdxzxvzgvz .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2444,7 +2452,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#uvwnwabcnq .gt_stub_row_group {
+#cdxzxvzgvz .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2457,13 +2465,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#uvwnwabcnq .gt_row_group_first td {
+#cdxzxvzgvz .gt_row_group_first td {
 border-top-width: 2px;
 }
-#uvwnwabcnq .gt_row_group_first th {
+#cdxzxvzgvz .gt_row_group_first th {
 border-top-width: 2px;
 }
-#uvwnwabcnq .gt_summary_row {
+#cdxzxvzgvz .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -2472,14 +2480,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#uvwnwabcnq .gt_first_summary_row {
+#cdxzxvzgvz .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_first_summary_row.thick {
+#cdxzxvzgvz .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#uvwnwabcnq .gt_last_summary_row {
+#cdxzxvzgvz .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2488,7 +2496,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_grand_summary_row {
+#cdxzxvzgvz .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -2497,7 +2505,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#uvwnwabcnq .gt_first_grand_summary_row {
+#cdxzxvzgvz .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2506,7 +2514,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_last_grand_summary_row_top {
+#cdxzxvzgvz .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2515,10 +2523,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_striped {
+#cdxzxvzgvz .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#uvwnwabcnq .gt_table_body {
+#cdxzxvzgvz .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -2526,7 +2534,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_footnotes {
+#cdxzxvzgvz .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -2539,7 +2547,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_footnote {
+#cdxzxvzgvz .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -2547,7 +2555,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#uvwnwabcnq .gt_sourcenotes {
+#cdxzxvzgvz .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -2560,64 +2568,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#uvwnwabcnq .gt_sourcenote {
+#cdxzxvzgvz .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#uvwnwabcnq .gt_left {
+#cdxzxvzgvz .gt_left {
 text-align: left;
 }
-#uvwnwabcnq .gt_center {
+#cdxzxvzgvz .gt_center {
 text-align: center;
 }
-#uvwnwabcnq .gt_right {
+#cdxzxvzgvz .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#uvwnwabcnq .gt_font_normal {
+#cdxzxvzgvz .gt_font_normal {
 font-weight: normal;
 }
-#uvwnwabcnq .gt_font_bold {
+#cdxzxvzgvz .gt_font_bold {
 font-weight: bold;
 }
-#uvwnwabcnq .gt_font_italic {
+#cdxzxvzgvz .gt_font_italic {
 font-style: italic;
 }
-#uvwnwabcnq .gt_super {
+#cdxzxvzgvz .gt_super {
 font-size: 65%;
 }
-#uvwnwabcnq .gt_footnote_marks {
+#cdxzxvzgvz .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#uvwnwabcnq .gt_asterisk {
+#cdxzxvzgvz .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#uvwnwabcnq .gt_indent_1 {
+#cdxzxvzgvz .gt_indent_1 {
 text-indent: 5px;
 }
-#uvwnwabcnq .gt_indent_2 {
+#cdxzxvzgvz .gt_indent_2 {
 text-indent: 10px;
 }
-#uvwnwabcnq .gt_indent_3 {
+#cdxzxvzgvz .gt_indent_3 {
 text-indent: 15px;
 }
-#uvwnwabcnq .gt_indent_4 {
+#cdxzxvzgvz .gt_indent_4 {
 text-indent: 20px;
 }
-#uvwnwabcnq .gt_indent_5 {
+#cdxzxvzgvz .gt_indent_5 {
 text-indent: 25px;
 }
-#uvwnwabcnq .katex-display {
+#cdxzxvzgvz .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#uvwnwabcnq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#cdxzxvzgvz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -2666,12 +2674,9 @@ height: 0px !important;
 </div>
 <div id="conclusión" class="section level2">
 <h2>7. Conclusión</h2>
-<p>El valor más frecuente (moda) de la variable clase según SiO2 es
-<strong>básica</strong>, con el 52,14 % de las 57 031 porciones de roca
-con dato, repartidas en 4 categorías. La mayoría de las rocas son
-básicas (45 a 52 % de SiO2), es decir basaltos y gabros, las rocas más
-comunes de la corteza oceánica. Al ser ordinal, la tabla lleva
-frecuencias acumuladas y tiene mediana.</p>
+<p><strong>Lo más frecuente:</strong> básica (52,1 %). <strong>Lo menos
+frecuente:</strong> ácida (15,3 %). <strong>Perjudica:</strong> hay
+pocas rocas ácidas, ligadas a pórfidos de cobre y oro.</p>
 </div>
 
 

@@ -62,7 +62,15 @@ categoria <- names(conteo)
 ni <- as.vector(conteo)                      # frecuencia absoluta
 hi <- round(ni / sum(ni) * 100, 2)           # frecuencia relativa (%)
 TDF <- data.frame(categoria, ni, hi)         # nominal: sin acumuladas (no hay orden)
-TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = 100))
+# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las categorías
+# con mayor resto al redondear (método del mayor resto)
+exacto <- ni / sum(ni) * 100
+hi <- floor(round(exacto * 100, 6)) / 100
+faltan <- round((100 - sum(hi)) * 100)
+mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
+hi[mayor_resto] <- hi[mayor_resto] + 0.01
+TDF$hi <- hi
+TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))
 colnames(TDF_suma) <- c("Ambiente tectónico", "ni", "hi(%)")
 
 TDF_suma %>%
@@ -226,4 +234,4 @@ res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 ```
 
 ## 7. Conclusión
-El valor más frecuente (moda) de la variable ambiente tectónico agrupado es **`r res$moda`**, con el `r f(res$hi_max)` % de las `r f(res$n, 0)` porciones de roca con dato, repartidas en `r res$k` categorías. La base está dominada por rocas del fondo oceánico: PetDB nació para compilar la petrología de dorsales y corteza oceánica, así que esta proporción describe la compilación y no a la Tierra entera.
+**Lo más frecuente:** dorsal y corteza oceánica (41,8 %). **Lo menos frecuente:** mixto (1,3 %). **Perjudica:** falta corteza continental, donde está la minería.

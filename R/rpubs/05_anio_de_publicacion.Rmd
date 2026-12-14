@@ -78,9 +78,27 @@ Ni_dsc <- rev(cumsum(rev(todos)))[cerradas]            # acumulada descendente
 Hi_asc <- round(cumsum(todos) / n * 100, 2)[cerradas]
 Hi_dsc <- round(rev(cumsum(rev(todos))) / n * 100, 2)[cerradas]
 TDF <- data.frame(Li, Ls, MC, ni, hi, Ni_asc, Ni_dsc, Hi_asc, Hi_dsc)
-TDF_suma <- rbind(TDF, data.frame(Li = NA, Ls = NA, MC = NA, ni = sum(ni), hi = sum(hi),
-                                   Ni_asc = NA, Ni_dsc = NA, Hi_asc = NA, Hi_dsc = NA))
-TDF_suma$Li[k + 1] <- "TOTAL"
+# Redondeo que suma exactamente 100 %: el centésimo que falta se da a las clases
+# con mayor resto al redondear (método del mayor resto). Se cuentan también las clases abiertas.
+exacto <- todos / n * 100
+hi_todos <- floor(round(exacto * 100, 6)) / 100
+faltan <- round((100 - sum(hi_todos)) * 100)
+mayor_resto <- order(exacto - hi_todos, decreasing = TRUE)[seq_len(faltan)]
+hi_todos[mayor_resto] <- hi_todos[mayor_resto] + 0.01
+hi <- hi_todos[cerradas]
+TDF$hi <- hi
+
+# Tabla para mostrar: las clases abiertas van como filas (no se borra ningún dato)
+TDF_suma <- data.frame(Li = as.character(Li), Ls = as.character(Ls), MC = MC, ni = ni, hi = hi,
+                       Ni_asc = Ni_asc, Ni_dsc = Ni_dsc, Hi_asc = Hi_asc, Hi_dsc = Hi_dsc)
+if (abajo > 0) TDF_suma <- rbind(data.frame(Li = "menor", Ls = as.character(Li[1]), MC = NA, ni = abajo,
+                       hi = hi_todos[1], Ni_asc = abajo, Ni_dsc = n, Hi_asc = round(abajo / n * 100, 2),
+                       Hi_dsc = 100), TDF_suma)
+if (arriba > 0) TDF_suma <- rbind(TDF_suma, data.frame(Li = as.character(Ls[k]), Ls = "mayor", MC = NA,
+                       ni = arriba, hi = hi_todos[k + 2], Ni_asc = n, Ni_dsc = arriba, Hi_asc = 100,
+                       Hi_dsc = round(arriba / n * 100, 2)))
+TDF_suma <- rbind(TDF_suma, data.frame(Li = "TOTAL", Ls = NA, MC = NA, ni = n, hi = sum(hi_todos),
+                       Ni_asc = NA, Ni_dsc = NA, Hi_asc = NA, Hi_dsc = NA))
 colnames(TDF_suma) <- c("Li", "Ls", "MC", "ni", "hi(%)", "Ni asc", "Ni desc", "Hi asc(%)", "Hi desc(%)")
 
 TDF_suma %>%
@@ -102,13 +120,11 @@ TDF_suma %>%
     heading.border.bottom.width = px(2),
     table_body.hlines.color = "gray"
   )
-
-# Clases abiertas: datos fuera de los intervalos (no se borra ninguno)
-c(menores = abajo, mayores = arriba)
 ```
 
 ## 5. Gráficas
 Los datos de las clases abiertas (fuera del rango típico) no entran en el histograma ni en el polígono, pero sí en las ojivas y en el diagrama de caja.
+
 ### 5.1 Histograma
 ```{r, fig.width = 9, fig.height = 6}
 # =========================
@@ -237,4 +253,4 @@ res <- list(n = n, mediana = median(x), cv = sd(x) / mean(x) * 100, asim = skewn
 ```
 
 ## 7. Conclusión
-Se analizaron `r f(res$n, 0)` porciones de roca con dato. La mediana es `r f(res$mediana)`, el coeficiente de variación es `r f(res$cv)` % y la asimetría es `r f(res$asim)` (`r if (res$asim > 0) "cola hacia los valores altos" else "cola hacia los valores bajos"`). Hay `r f(res$atipicos, 0)` valores atípicos según la regla intercuartílica; no se borran. La mayor parte de los datos es posterior a 1990: la producción creció con las técnicas modernas de laboratorio (ICP-MS). El año es discreto, pero se agrupa en intervalos porque toma muchos valores distintos.
+**Lo más frecuente:** 2010 a 2020 (24,3 %). **Lo menos frecuente:** antes de 1950 (0,01 %). **Beneficia:** los datos son recientes, con métodos modernos.
