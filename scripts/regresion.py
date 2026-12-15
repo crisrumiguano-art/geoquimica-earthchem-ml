@@ -52,8 +52,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {{
   dir.create("data", showWarnings = FALSE)
   download.file("{url}data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }}
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)
 ```
 '''
 
@@ -63,8 +63,8 @@ SIMPLE = '''
 **x = {nx}** (variable independiente) e **y = {ny}** (variable dependiente). {porque}
 
 ```{{r variables}}
-x <- datos[["{cx}"]]
-y <- datos[["{cy}"]]
+x <- dataset[["{cx}"]]
+y <- dataset[["{cy}"]]
 completos <- !is.na(x) & !is.na(y) & x > 0 & y > 0    # filas con los dos datos
 x <- x[completos]
 y <- y[completos]{filtro}
@@ -289,8 +289,8 @@ en la serie de las tierras raras, así que debería poder estimarse con sus dos 
 cualitativa, el ambiente tectónico, como **variable ficticia (dummy)**.
 
 ```{r variables}
-tabla <- data.frame(Nd = datos[["Nd (ppm)"]], La = datos[["La (ppm)"]], Sm = datos[["Sm (ppm)"]],
-                    grupo = datos[["Tectonic Group"]])
+tabla <- data.frame(Nd = dataset[["Nd (ppm)"]], La = dataset[["La (ppm)"]], Sm = dataset[["Sm (ppm)"]],
+                    grupo = dataset[["Tectonic Group"]])
 tabla <- na.omit(tabla)                                # filas con todo completo
 tabla <- tabla[tabla$Nd > 0 & tabla$La > 0 & tabla$Sm > 0 & tabla$grupo != "mixto", ]
 nrow(tabla)
@@ -412,7 +412,7 @@ Cantidad de análisis de la base publicados cada año, de 1965 a 2024 (2025 est�
 en octubre de 2026 y las publicaciones tardan en cargarse).
 
 ```{r serie}
-anio <- datos[["Publication Year"]]
+anio <- dataset[["Publication Year"]]
 conteo <- table(factor(anio, levels = 1965:2024))
 serie <- ts(as.vector(conteo), start = 1965)           # serie de tiempo anual
 knitr::kable(data.frame(anio = 1965:2024, analisis = as.vector(conteo))[seq(1, 60, by = 5), ], row.names = FALSE,
@@ -505,7 +505,7 @@ razon <- y / x                                         # Ce/La: en rocas natural
 natural <- razon >= 0.5 & razon <= 5
 c(pares = length(x), fuera_de_0.5_a_5 = sum(!natural), porcentaje = round(mean(!natural) * 100, 1))
 c(pendiente_con_todos = coef(todos)[[2]], pendiente_sin_esos = coef(lm(y[natural] ~ x[natural]))[[2]])
-x <- x[natural]                                        # el modelo se ajusta sin ellos (no se borran de la datos)
+x <- x[natural]                                        # el modelo se ajusta sin ellos (no se borran del dataset)
 y <- y[natural]"""
 MULTIVARIADO = '''
 ## 2. Asignación de variables
@@ -515,8 +515,8 @@ de la química de la roca.
 
 ```{r variables}
 oxidos <- c("SiO2 (wt%)", "Al2O3 (wt%)", "MgO (wt%)", "CaO (wt%)", "Na2O (wt%)", "K2O (wt%)", "P2O5 (wt%)", "MnO (wt%)")
-ignea <- grepl("^igneous", datos[["Sample Type"]])
-tabla <- na.omit(datos[ignea, c(oxidos, "Sample Type")])
+ignea <- grepl("^igneous", dataset[["Sample Type"]])
+tabla <- na.omit(dataset[ignea, c(oxidos, "Sample Type")])
 X <- tabla[, oxidos]
 colnames(X) <- sub(" [(]wt%[)]", "", colnames(X))      # nombres cortos: SiO2, Al2O3, ...
 tipo <- sub("igneous:", "", tabla[["Sample Type"]])   # volcanic:mafic, plutonic:ultramafic, ...
@@ -603,8 +603,8 @@ K2O y menos MgO que los de dorsal.
 
 ```{r variables}
 oxidos <- c("SiO2 (wt%)", "Al2O3 (wt%)", "MgO (wt%)", "Na2O (wt%)", "K2O (wt%)")
-volcanica <- grepl("^igneous:volcanic", datos[["Sample Type"]])
-tabla <- na.omit(datos[volcanica, c(oxidos, "Tectonic Group")])
+volcanica <- grepl("^igneous:volcanic", dataset[["Sample Type"]])
+tabla <- na.omit(dataset[volcanica, c(oxidos, "Tectonic Group")])
 tabla <- tabla[tabla[["Tectonic Group"]] != "mixto", ]
 colnames(tabla) <- c("SiO2", "Al2O3", "MgO", "Na2O", "K2O", "grupo")
 tabla$arco <- ifelse(tabla$grupo == "margen convergente", 1, 0)   # 1 = margen convergente

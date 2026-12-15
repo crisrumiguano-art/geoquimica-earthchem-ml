@@ -10,11 +10,11 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 
 # ---- 1. Datos ----
-x <- datos[["Alteration Grade"]]                         # la columna de los datos
+x <- dataset[["Alteration Grade"]]                         # la columna de los datos
 x <- factor(x, levels = 0:5, labels = c("fresca", "leve", "moderada", "extensa", "casi total", "total"))   # códigos 0-5 -> nombres
 x <- as.character(x)                         # como texto
 x <- x[!is.na(x) & x != ""]                  # quita los vacíos

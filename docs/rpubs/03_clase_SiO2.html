@@ -1597,15 +1597,15 @@ proyecto: <a href="https://crisrumiguano-art.github.io/geoquimica-earthchem-ml/"
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="fu">download.file</span>(<span class="st">&quot;https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz&quot;</span>,</span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>                <span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
 <span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>}</span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">dim</span>(datos)    <span class="co"># 159 760 porciones de roca y 75 variables</span></span></code></pre></div>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>dataset <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">dim</span>(dataset)    <span class="co"># 159 760 porciones de roca y 75 variables</span></span></code></pre></div>
 <pre><code>## [1] 159760     75</code></pre>
 </div>
 <div id="selección-de-variable" class="section level2">
 <h2>3. Selección de variable</h2>
 <p>Se toma la columna, se traducen las categorías al español y se quitan
 los vacíos (vacío = no medido).</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> datos[[<span class="st">&quot;SiO2 Class&quot;</span>]]                         <span class="co"># la columna de los datos</span></span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;SiO2 Class&quot;</span>]]                         <span class="co"># la columna de los datos</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>nombres <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">ultrabasica =</span> <span class="st">&quot;ultrabásica&quot;</span>, <span class="at">basica =</span> <span class="st">&quot;básica&quot;</span>, <span class="at">intermedia =</span> <span class="st">&quot;intermedia&quot;</span>, <span class="at">acida =</span> <span class="st">&quot;ácida&quot;</span>)   <span class="co"># nombres en español</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>cambia <span class="ot">&lt;-</span> x <span class="sc">%in%</span> <span class="fu">names</span>(nombres)</span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>x[cambia] <span class="ot">&lt;-</span> nombres[x[cambia]]               <span class="co"># se reemplazan por el nombre en español</span></span>
@@ -1655,20 +1655,20 @@ los vacíos (vacío = no medido).</p>
 <span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>    <span class="at">heading.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
 <span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>    <span class="at">table_body.hlines.color =</span> <span class="st">&quot;gray&quot;</span></span>
 <span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>  )</span></code></pre></div>
-<div id="nnqsrjgckc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#nnqsrjgckc table {
+<div id="cgwuqhqzny" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#cgwuqhqzny table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#nnqsrjgckc thead, #nnqsrjgckc tbody, #nnqsrjgckc tfoot, #nnqsrjgckc tr, #nnqsrjgckc td, #nnqsrjgckc th {
+#cgwuqhqzny thead, #cgwuqhqzny tbody, #cgwuqhqzny tfoot, #cgwuqhqzny tr, #cgwuqhqzny td, #cgwuqhqzny th {
 border-style: none;
 }
-#nnqsrjgckc p {
+#cgwuqhqzny p {
 margin: 0;
 padding: 0;
 }
-#nnqsrjgckc .gt_table {
+#cgwuqhqzny .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -1693,11 +1693,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_caption {
+#cgwuqhqzny .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#nnqsrjgckc .gt_title {
+#cgwuqhqzny .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -1708,7 +1708,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#nnqsrjgckc .gt_subtitle {
+#cgwuqhqzny .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -1719,7 +1719,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#nnqsrjgckc .gt_heading {
+#cgwuqhqzny .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -1730,12 +1730,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_bottom_border {
+#cgwuqhqzny .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
 }
-#nnqsrjgckc .gt_col_headings {
+#cgwuqhqzny .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #000000;
@@ -1749,7 +1749,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_col_heading {
+#cgwuqhqzny .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1768,7 +1768,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#nnqsrjgckc .gt_column_spanner_outer {
+#cgwuqhqzny .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1779,13 +1779,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#nnqsrjgckc .gt_column_spanner_outer:first-child {
+#cgwuqhqzny .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#nnqsrjgckc .gt_column_spanner_outer:last-child {
+#cgwuqhqzny .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#nnqsrjgckc .gt_column_spanner {
+#cgwuqhqzny .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
@@ -1796,10 +1796,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#nnqsrjgckc .gt_spanner_row {
+#cgwuqhqzny .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#nnqsrjgckc .gt_group_heading {
+#cgwuqhqzny .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1824,7 +1824,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#nnqsrjgckc .gt_empty_group_heading {
+#cgwuqhqzny .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -1838,13 +1838,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#nnqsrjgckc .gt_from_md > :first-child {
+#cgwuqhqzny .gt_from_md > :first-child {
 margin-top: 0;
 }
-#nnqsrjgckc .gt_from_md > :last-child {
+#cgwuqhqzny .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#nnqsrjgckc .gt_row {
+#cgwuqhqzny .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1862,7 +1862,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#nnqsrjgckc .gt_stub {
+#cgwuqhqzny .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1874,7 +1874,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nnqsrjgckc .gt_stub_row_group {
+#cgwuqhqzny .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -1887,13 +1887,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#nnqsrjgckc .gt_row_group_first td {
+#cgwuqhqzny .gt_row_group_first td {
 border-top-width: 2px;
 }
-#nnqsrjgckc .gt_row_group_first th {
+#cgwuqhqzny .gt_row_group_first th {
 border-top-width: 2px;
 }
-#nnqsrjgckc .gt_summary_row {
+#cgwuqhqzny .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -1902,14 +1902,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nnqsrjgckc .gt_first_summary_row {
+#cgwuqhqzny .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_first_summary_row.thick {
+#cgwuqhqzny .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#nnqsrjgckc .gt_last_summary_row {
+#cgwuqhqzny .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1918,7 +1918,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_grand_summary_row {
+#cgwuqhqzny .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -1927,7 +1927,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nnqsrjgckc .gt_first_grand_summary_row {
+#cgwuqhqzny .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1936,7 +1936,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_last_grand_summary_row_top {
+#cgwuqhqzny .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -1945,10 +1945,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_striped {
+#cgwuqhqzny .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#nnqsrjgckc .gt_table_body {
+#cgwuqhqzny .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -1956,7 +1956,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_footnotes {
+#cgwuqhqzny .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -1969,7 +1969,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_footnote {
+#cgwuqhqzny .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -1977,7 +1977,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nnqsrjgckc .gt_sourcenotes {
+#cgwuqhqzny .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -1990,64 +1990,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#nnqsrjgckc .gt_sourcenote {
+#cgwuqhqzny .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#nnqsrjgckc .gt_left {
+#cgwuqhqzny .gt_left {
 text-align: left;
 }
-#nnqsrjgckc .gt_center {
+#cgwuqhqzny .gt_center {
 text-align: center;
 }
-#nnqsrjgckc .gt_right {
+#cgwuqhqzny .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#nnqsrjgckc .gt_font_normal {
+#cgwuqhqzny .gt_font_normal {
 font-weight: normal;
 }
-#nnqsrjgckc .gt_font_bold {
+#cgwuqhqzny .gt_font_bold {
 font-weight: bold;
 }
-#nnqsrjgckc .gt_font_italic {
+#cgwuqhqzny .gt_font_italic {
 font-style: italic;
 }
-#nnqsrjgckc .gt_super {
+#cgwuqhqzny .gt_super {
 font-size: 65%;
 }
-#nnqsrjgckc .gt_footnote_marks {
+#cgwuqhqzny .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#nnqsrjgckc .gt_asterisk {
+#cgwuqhqzny .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#nnqsrjgckc .gt_indent_1 {
+#cgwuqhqzny .gt_indent_1 {
 text-indent: 5px;
 }
-#nnqsrjgckc .gt_indent_2 {
+#cgwuqhqzny .gt_indent_2 {
 text-indent: 10px;
 }
-#nnqsrjgckc .gt_indent_3 {
+#cgwuqhqzny .gt_indent_3 {
 text-indent: 15px;
 }
-#nnqsrjgckc .gt_indent_4 {
+#cgwuqhqzny .gt_indent_4 {
 text-indent: 20px;
 }
-#nnqsrjgckc .gt_indent_5 {
+#cgwuqhqzny .gt_indent_5 {
 text-indent: 25px;
 }
-#nnqsrjgckc .katex-display {
+#cgwuqhqzny .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#nnqsrjgckc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#cgwuqhqzny div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -2221,20 +2221,20 @@ ordinal, la mediana. El resto queda con «-».</p>
 <span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a>    <span class="at">heading.border.bottom.width =</span> <span class="fu">px</span>(<span class="dv">2</span>),</span>
 <span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a>    <span class="at">table_body.hlines.color =</span> <span class="st">&quot;gray&quot;</span></span>
 <span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a>  )</span></code></pre></div>
-<div id="zcxpwlldoz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#zcxpwlldoz table {
+<div id="gwgpreezxb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#gwgpreezxb table {
 font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#zcxpwlldoz thead, #zcxpwlldoz tbody, #zcxpwlldoz tfoot, #zcxpwlldoz tr, #zcxpwlldoz td, #zcxpwlldoz th {
+#gwgpreezxb thead, #gwgpreezxb tbody, #gwgpreezxb tfoot, #gwgpreezxb tr, #gwgpreezxb td, #gwgpreezxb th {
 border-style: none;
 }
-#zcxpwlldoz p {
+#gwgpreezxb p {
 margin: 0;
 padding: 0;
 }
-#zcxpwlldoz .gt_table {
+#gwgpreezxb .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -2259,11 +2259,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_caption {
+#gwgpreezxb .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#zcxpwlldoz .gt_title {
+#gwgpreezxb .gt_title {
 color: #333333;
 font-size: 125%;
 font-weight: initial;
@@ -2274,7 +2274,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#zcxpwlldoz .gt_subtitle {
+#gwgpreezxb .gt_subtitle {
 color: #333333;
 font-size: 85%;
 font-weight: initial;
@@ -2285,7 +2285,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#zcxpwlldoz .gt_heading {
+#gwgpreezxb .gt_heading {
 background-color: #FFFFFF;
 text-align: center;
 border-bottom-color: #FFFFFF;
@@ -2296,12 +2296,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_bottom_border {
+#gwgpreezxb .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
 }
-#zcxpwlldoz .gt_col_headings {
+#gwgpreezxb .gt_col_headings {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #000000;
@@ -2315,7 +2315,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_col_heading {
+#gwgpreezxb .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2334,7 +2334,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#zcxpwlldoz .gt_column_spanner_outer {
+#gwgpreezxb .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2345,13 +2345,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#zcxpwlldoz .gt_column_spanner_outer:first-child {
+#gwgpreezxb .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#zcxpwlldoz .gt_column_spanner_outer:last-child {
+#gwgpreezxb .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#zcxpwlldoz .gt_column_spanner {
+#gwgpreezxb .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #000000;
@@ -2362,10 +2362,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#zcxpwlldoz .gt_spanner_row {
+#gwgpreezxb .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#zcxpwlldoz .gt_group_heading {
+#gwgpreezxb .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2390,7 +2390,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#zcxpwlldoz .gt_empty_group_heading {
+#gwgpreezxb .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -2404,13 +2404,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#zcxpwlldoz .gt_from_md > :first-child {
+#gwgpreezxb .gt_from_md > :first-child {
 margin-top: 0;
 }
-#zcxpwlldoz .gt_from_md > :last-child {
+#gwgpreezxb .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#zcxpwlldoz .gt_row {
+#gwgpreezxb .gt_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2428,7 +2428,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#zcxpwlldoz .gt_stub {
+#gwgpreezxb .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2440,7 +2440,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#zcxpwlldoz .gt_stub_row_group {
+#gwgpreezxb .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -2453,13 +2453,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#zcxpwlldoz .gt_row_group_first td {
+#gwgpreezxb .gt_row_group_first td {
 border-top-width: 2px;
 }
-#zcxpwlldoz .gt_row_group_first th {
+#gwgpreezxb .gt_row_group_first th {
 border-top-width: 2px;
 }
-#zcxpwlldoz .gt_summary_row {
+#gwgpreezxb .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -2468,14 +2468,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#zcxpwlldoz .gt_first_summary_row {
+#gwgpreezxb .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_first_summary_row.thick {
+#gwgpreezxb .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#zcxpwlldoz .gt_last_summary_row {
+#gwgpreezxb .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2484,7 +2484,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_grand_summary_row {
+#gwgpreezxb .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -2493,7 +2493,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#zcxpwlldoz .gt_first_grand_summary_row {
+#gwgpreezxb .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2502,7 +2502,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_last_grand_summary_row_top {
+#gwgpreezxb .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -2511,10 +2511,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_striped {
+#gwgpreezxb .gt_striped {
 background-color: rgba(128, 128, 128, 0.05);
 }
-#zcxpwlldoz .gt_table_body {
+#gwgpreezxb .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -2522,7 +2522,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_footnotes {
+#gwgpreezxb .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -2535,7 +2535,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_footnote {
+#gwgpreezxb .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -2543,7 +2543,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#zcxpwlldoz .gt_sourcenotes {
+#gwgpreezxb .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -2556,64 +2556,64 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#zcxpwlldoz .gt_sourcenote {
+#gwgpreezxb .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#zcxpwlldoz .gt_left {
+#gwgpreezxb .gt_left {
 text-align: left;
 }
-#zcxpwlldoz .gt_center {
+#gwgpreezxb .gt_center {
 text-align: center;
 }
-#zcxpwlldoz .gt_right {
+#gwgpreezxb .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#zcxpwlldoz .gt_font_normal {
+#gwgpreezxb .gt_font_normal {
 font-weight: normal;
 }
-#zcxpwlldoz .gt_font_bold {
+#gwgpreezxb .gt_font_bold {
 font-weight: bold;
 }
-#zcxpwlldoz .gt_font_italic {
+#gwgpreezxb .gt_font_italic {
 font-style: italic;
 }
-#zcxpwlldoz .gt_super {
+#gwgpreezxb .gt_super {
 font-size: 65%;
 }
-#zcxpwlldoz .gt_footnote_marks {
+#gwgpreezxb .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#zcxpwlldoz .gt_asterisk {
+#gwgpreezxb .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#zcxpwlldoz .gt_indent_1 {
+#gwgpreezxb .gt_indent_1 {
 text-indent: 5px;
 }
-#zcxpwlldoz .gt_indent_2 {
+#gwgpreezxb .gt_indent_2 {
 text-indent: 10px;
 }
-#zcxpwlldoz .gt_indent_3 {
+#gwgpreezxb .gt_indent_3 {
 text-indent: 15px;
 }
-#zcxpwlldoz .gt_indent_4 {
+#gwgpreezxb .gt_indent_4 {
 text-indent: 20px;
 }
-#zcxpwlldoz .gt_indent_5 {
+#gwgpreezxb .gt_indent_5 {
 text-indent: 25px;
 }
-#zcxpwlldoz .katex-display {
+#gwgpreezxb .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#zcxpwlldoz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#gwgpreezxb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
 </style>
@@ -2668,7 +2668,7 @@ height: 0px !important;
 <span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(v, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">format</span>(<span class="fu">round</span>(v, d), <span class="at">big.mark =</span> <span class="st">&quot;.&quot;</span>, <span class="at">decimal.mark =</span> <span class="st">&quot;,&quot;</span>)   <span class="co"># número a texto: 36.014 / 68,98</span></span>
 <span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>i_mas <span class="ot">&lt;-</span> <span class="fu">which.max</span>(ni)                                  <span class="co"># posición de la moda (la más frecuente)</span></span>
 <span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>i_menos <span class="ot">&lt;-</span> <span class="fu">which.min</span>(ni)                                <span class="co"># posición de la menos frecuente</span></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>faltantes <span class="ot">&lt;-</span> <span class="fu">nrow</span>(datos) <span class="sc">-</span> <span class="fu">sum</span>(ni)                      <span class="co"># filas sin este dato</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>faltantes <span class="ot">&lt;-</span> <span class="fu">nrow</span>(dataset) <span class="sc">-</span> <span class="fu">sum</span>(ni)                      <span class="co"># filas sin este dato</span></span>
 <span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>frase_falt <span class="ot">&lt;-</span> <span class="cf">if</span> (faltantes <span class="sc">==</span> <span class="dv">0</span>) <span class="st">&quot;sin datos faltantes&quot;</span> <span class="cf">else</span> <span class="fu">paste0</span>(<span class="st">&quot;con &quot;</span>, <span class="fu">f</span>(faltantes, <span class="dv">0</span>), <span class="st">&quot; datos faltantes&quot;</span>)</span>
 <span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co"># Grado de concentración: peso de la categoría modal</span></span>
 <span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>conc <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">max</span>(hi) <span class="sc">&lt;</span> <span class="dv">25</span>) <span class="st">&quot;débil&quot;</span> <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">max</span>(hi) <span class="sc">&lt;</span> <span class="dv">50</span>) <span class="st">&quot;moderada&quot;</span> <span class="cf">else</span> <span class="st">&quot;fuerte&quot;</span></span>

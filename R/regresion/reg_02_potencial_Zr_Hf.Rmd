@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)
 ```
 
 ## 2. Asignación de variables
@@ -34,8 +34,8 @@ dim(datos)
 **x = Zr (ppm)** (variable independiente) e **y = Hf (ppm)** (variable dependiente). El hafnio es el «gemelo» del circonio: los dos se alojan en el circón y casi nunca se separan.
 
 ```{r variables}
-x <- datos[["Zr (ppm)"]]
-y <- datos[["Hf (ppm)"]]
+x <- dataset[["Zr (ppm)"]]
+y <- dataset[["Hf (ppm)"]]
 completos <- !is.na(x) & !is.na(y) & x > 0 & y > 0    # filas con los dos datos
 x <- x[completos]
 y <- y[completos]

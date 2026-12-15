@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)
 ```
 
 ## 2. La serie
@@ -35,7 +35,7 @@ Cantidad de análisis de la base publicados cada año, de 1965 a 2024 (2025 est�
 en octubre de 2026 y las publicaciones tardan en cargarse).
 
 ```{r serie}
-anio <- datos[["Publication Year"]]
+anio <- dataset[["Publication Year"]]
 conteo <- table(factor(anio, levels = 1965:2024))
 serie <- ts(as.vector(conteo), start = 1965)           # serie de tiempo anual
 knitr::kable(data.frame(anio = 1965:2024, analisis = as.vector(conteo))[seq(1, 60, by = 5), ], row.names = FALSE,

@@ -286,8 +286,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)    # 159 760 porciones de roca y 75 variables"""),
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)    # 159 760 porciones de roca y 75 variables"""),
          "## 3. Selección de variable"]
     if cuali:
         p.append("Se toma la columna, se traducen las categorías al español y se quitan los vacíos (vacío = no medido).")
@@ -393,14 +393,14 @@ tabla_indicadores <- data.frame(
              'i_menos <- which.min(ni)                                # posición de la menos frecuente\n')
     if cuali:
         calc = (formato + comun +
-                'faltantes <- nrow(datos) - sum(ni)                      # filas sin este dato\n'
+                'faltantes <- nrow(dataset) - sum(ni)                      # filas sin este dato\n'
                 'frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")\n'
                 '# Grado de concentración: peso de la categoría modal\n'
                 'conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"')
     else:
         rango = ('paste0(" (", round(10^Li), " a ", round(10^Ls), " ppm)")' if "Cr" in variable else '""')
         calc = (formato + comun +
-                'faltantes <- nrow(datos) - n                            # filas sin este dato\n'
+                'faltantes <- nrow(dataset) - n                            # filas sin este dato\n'
                 'frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")\n'
                 f'etq <- paste0("[", Li, " - ", Ls, "[", {rango})              # texto de cada intervalo')
     p.append("## 7. Conclusión")

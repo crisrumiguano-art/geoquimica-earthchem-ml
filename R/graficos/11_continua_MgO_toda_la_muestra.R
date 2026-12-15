@@ -10,12 +10,12 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 
 # ---- 1. Datos ----
-x <- datos[["MgO (wt%)"]]
-tipo <- datos[["Sample Type"]]                        # tipo de roca de cada fila
+x <- dataset[["MgO (wt%)"]]
+tipo <- dataset[["Sample Type"]]                        # tipo de roca de cada fila
 tiene <- !is.na(x)                                     # filas con dato
 x <- x[tiene]
 tipo <- tipo[tiene]

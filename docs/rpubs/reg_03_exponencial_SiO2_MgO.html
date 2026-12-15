@@ -1594,8 +1594,8 @@ ningún valor que falte.</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">dir.create</span>(<span class="st">&quot;data&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">download.file</span>(<span class="st">&quot;https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz&quot;</span>, <span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>}</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">dim</span>(datos)</span></code></pre></div>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>dataset <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">dim</span>(dataset)</span></code></pre></div>
 <pre><code>## [1] 159760     75</code></pre>
 </div>
 <div id="asignación-de-variables" class="section level2">
@@ -1605,8 +1605,8 @@ ningún valor que falte.</p>
 primero cristalizan el olivino y el piroxeno, ricos en magnesio: el
 líquido que queda tiene cada vez más sílice y menos magnesio
 (diferenciación magmática).</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> datos[[<span class="st">&quot;SiO2 (wt%)&quot;</span>]]</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>y <span class="ot">&lt;-</span> datos[[<span class="st">&quot;MgO (wt%)&quot;</span>]]</span>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;SiO2 (wt%)&quot;</span>]]</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>y <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;MgO (wt%)&quot;</span>]]</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>completos <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(x) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(y) <span class="sc">&amp;</span> x <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> y <span class="sc">&gt;</span> <span class="dv">0</span>    <span class="co"># filas con los dos datos</span></span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>x <span class="ot">&lt;-</span> x[completos]</span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>y <span class="ot">&lt;-</span> y[completos]</span>

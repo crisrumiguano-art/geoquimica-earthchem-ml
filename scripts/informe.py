@@ -1,6 +1,6 @@
 """Genera el informe del proyecto en Word (docs/informe_proyecto.docx) y, con Word, en PDF.
 
-Parte I: la base de datos. Parte II: estadística descriptiva. Parte III: cómo se construyó todo
+Parte I: el dataset. Parte II: estadística descriptiva. Parte III: cómo se construyó todo
 (código, librerías, mapa, R, web, publicación). Anexos: diccionario de variables y estructura del repo.
 
 Uso: python scripts/informe.py          (sin -I: importa TIPOS de datos_dashboard.py)
@@ -145,7 +145,7 @@ def portada(I):
     t.runs[0].font.size, t.runs[0].font.color.rgb = Pt(28), AZUL
     s = I.p("Estadística y machine learning sobre 159.760 análisis de roca total de EarthChem PetDB")
     s.runs[0].font.size, s.runs[0].font.color.rgb = Pt(14), GRIS
-    I.p(("Informe del proyecto: la base de datos, la estadística descriptiva y la documentación técnica de "
+    I.p(("Informe del proyecto: el dataset, la estadística descriptiva y la documentación técnica de "
          "cómo se construyó todo, incluida la página web.", "i"))
     for _ in range(3):
         I.d.add_paragraph()
@@ -266,7 +266,7 @@ def parte_base(I, df):
     sub = df["Sample SubType"].value_counts()
     reciente = (df["Publication Year"] >= 2000).mean()
 
-    I.h("Parte I. La base de datos", 1)
+    I.h("Parte I. El dataset", 1)
     I.h("1. Qué es esta base", 2)
     I.p(f"La base reúne {miles(n)} análisis químicos de rocas tomados de muestras recolectadas en todo el mundo. Cada "
         "fila corresponde al análisis de una muestra de ", ("roca total", "i"), ", es decir, de la roca molida y medida en "
@@ -629,7 +629,7 @@ error_agrupacion(x, tdf_fin)                         # media y desviación agrup
     I.p("Cada script produce tres salidas: las gráficas en PNG (", ("docs/img/r/", "c"), "), las tablas en CSV para la web (",
         ("docs/data/tdf/", "c"), ") y un Excel con todas las tablas (", ("R/salidas/", "c"), "). Un problema encontrado: en "
         "R 4.6 para Windows, read.csv sobre el archivo .gz se cerraba con un error de segmentación; se resolvió abriéndolo "
-        "con gzfile y codificación UTF-8 explícita (función leer_datos).")
+        "con gzfile y codificación UTF-8 explícita (función leer_dataset).")
 
     I.h("23. La página web", 2)
     I.h("23.1 Estructura y tecnología", 3)
@@ -728,7 +728,7 @@ async function leerCSV(url) {
         (("AGENTS.md: ", "b"), "reglas y decisiones del proyecto (requisitos del curso, decisiones de limpieza, trampas de "
          "los datos, diseño). Lo leen los asistentes de programación con IA (Claude Code, Gemini, Codex); CLAUDE.md y "
          "GEMINI.md lo importan."),
-        (("openwiki/: ", "b"), "documentación explicativa en formato OpenWiki: base de datos, cómo regenerar y publicar, y "
+        (("openwiki/: ", "b"), "documentación explicativa en formato OpenWiki: dataset, cómo regenerar y publicar, y "
          "estructura de la web."),
         (("R/analisis_agrupacion_outliers.md: ", "b"), "el razonamiento de la estadística descriptiva."),
         (("Este informe: ", "b"), "se genera con scripts/informe.py, así que se actualiza solo si cambian los datos."),

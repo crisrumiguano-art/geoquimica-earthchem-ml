@@ -37,14 +37,14 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)    # 159 760 porciones de roca y 75 variables
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)    # 159 760 porciones de roca y 75 variables
 ```
 
 ## 3. Selección de variable
 Se toma la columna, se traducen las categorías al español y se quitan los vacíos (vacío = no medido).
 ```{r}
-x <- datos[["Sample Type"]]                         # la columna de los datos
+x <- dataset[["Sample Type"]]                         # la columna de los datos
 frec <- prop.table(table(x))                 # proporción de cada tipo
 x[x %in% names(frec[frec < 0.01])] <- "otros" # los de menos de 1 % se juntan en "otros"
 nombres <- c("igneous:volcanic:mafic" = "volcánica máfica", "igneous:plutonic:ultramafic" = "plutónica ultramáfica",
@@ -246,7 +246,7 @@ res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 36.014 / 68,98
 i_mas <- which.max(ni)                                  # posición de la moda (la más frecuente)
 i_menos <- which.min(ni)                                # posición de la menos frecuente
-faltantes <- nrow(datos) - sum(ni)                      # filas sin este dato
+faltantes <- nrow(dataset) - sum(ni)                      # filas sin este dato
 frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
 # Grado de concentración: peso de la categoría modal
 conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"

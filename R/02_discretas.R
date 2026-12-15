@@ -3,7 +3,7 @@
 # Tienen muchos valores distintos (75 años, 76 conteos): se agrupan en intervalos como una continua.
 
 source("R/funciones.R")   # carga las funciones del proyecto
-datos <- leer_datos()       # lee los datos
+dataset <- leer_dataset()       # lee los datos
 
 # Variables a analizar: columna, nombre para títulos, unidad, nombre de archivo
 CASOS <- list(
@@ -14,7 +14,7 @@ CASOS <- list(
 libro <- createWorkbook()   # Excel vacío
 n_graf <- 9                 # número de la próxima gráfica (las cualitativas usan 1 a 8)
 for (c in CASOS) {          # repite para cada variable
-  x <- datos[[c$col]]        # saca la columna
+  x <- dataset[[c$col]]        # saca la columna
   x <- x[!is.na(x)]         # quita vacíos
   cat("\n==========", c$nombre, "==========\n")
   cat("Valores distintos:", length(unique(x)), "\n")   # cuántos valores diferentes hay

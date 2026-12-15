@@ -26,7 +26,7 @@ tabla_web <- function(tabla, nombre) {
 
 # QUÉ HACE: lee los datos completos.
 # RECIBE: ruta del archivo.   DEVUELVE: tabla de 159 760 filas × 75 columnas.
-leer_datos <- function(ruta = "data/earthchem_limpio.csv.gz") {
+leer_dataset <- function(ruta = "data/earthchem_limpio.csv.gz") {
   read.csv(gzfile(ruta, encoding = "UTF-8"),  # gzfile = abre el archivo comprimido .gz
            check.names = FALSE)               # deja los nombres tal cual: "SiO2 (wt%)"
 }

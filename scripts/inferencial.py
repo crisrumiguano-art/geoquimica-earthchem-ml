@@ -48,9 +48,9 @@ la base (semilla 2026). Con la base entera, el test de chi-cuadrado rechaza cual
 con una muestra aleatoria mide lo que importa.
 
 **Población, marco muestral y muestra.** La población (U) son todas las porciones de roca de la corteza y del manto
-superior de la Tierra: es infinita y nunca se conoce. El **marco muestral** es la base EarthChem PetDB (159 760 porciones
+superior de la Tierra: es infinita y nunca se conoce. El **marco muestral** es el dataset EarthChem PetDB (159 760 porciones
 de roca registradas): la lista de la que se sorteó la muestra. Por eso, en rigor, la inferencia vale para la población
-que representa la datos, con su sesgo hacia las rocas oceánicas (Lección 3). Al final, la base completa sirve para
+que representa el dataset, con su sesgo hacia las rocas oceánicas (Lección 3). Al final, el dataset completo sirve para
 **validar el método**: si el intervalo calculado con la muestra contiene el valor del marco, el procedimiento funcionó.
 
 ```{{r carga}}
@@ -211,9 +211,9 @@ población (todos los basaltos de la Tierra) no se conoce.
 if (!file.exists("data/earthchem_limpio.csv.gz")) {{
   download.file("{url}data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }}
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 {calc_base}
-poblacion <- poblacion[datos[["Sample Type"]] == "igneous:volcanic:mafic"]
+poblacion <- poblacion[dataset[["Sample Type"]] == "igneous:volcanic:mafic"]
 poblacion <- poblacion[!is.na(poblacion) & poblacion > 0]
 media_marco <- mean(poblacion)
 c(media_marco = media_marco, dentro_del_intervalo = media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]])
@@ -229,7 +229,7 @@ legend("topright", c("intervalo (muestra)", "media del marco muestral"), col = c
 El comportamiento de {etiqueta} en los basaltos se representa con un **modelo {modelo}** de parámetros {param_texto}
 (chi-cuadrado `r round(x2, 2)` < umbral `r round(umbral, 2)`; Pearson `r round(pearson, 1)` %). {conclusion} Con el
 95 % de confianza, la media poblacional está entre `r round(IC[["inferior"]], 2)` y `r round(IC[["superior"]], 2)`
-{unidad}, y la media del marco muestral (`r round(media_marco, 2)`, toda la datos) `r ifelse(media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]], "cae dentro", "queda fuera")`
+{unidad}, y la media del marco muestral (`r round(media_marco, 2)`, todo el dataset) `r ifelse(media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]], "cae dentro", "queda fuera")`
 del intervalo.
 '''
 
@@ -318,7 +318,7 @@ def continua(c):
     m = MODELOS[c["modelo"]]
     calc = c.get("calc", 'VAR <- DF[["' + c["col"] + '"]]')
     c = c | {"calc_muestra": calc.replace("DF", "muestra").replace("VAR", "x"),
-             "calc_base": calc.replace("DF", "datos").replace("VAR", "poblacion")}
+             "calc_base": calc.replace("DF", "dataset").replace("VAR", "poblacion")}
     d = lambda q: m["d"].replace("Q", q)  # noqa: E731
     p = lambda q: m["p"].replace("Q", q)  # noqa: E731
     p1 = p(c["q1"]) if c["lado1"] == "menor" else f"1 - {p(c['q1'])}"
@@ -439,8 +439,8 @@ puede calcular: ¿el intervalo de la muestra la contiene? Es una prueba del mét
 if (!file.exists("data/earthchem_limpio.csv.gz")) {{
   download.file("{url}data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }}
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-todos <- as.character(datos[["{col}"]])
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+todos <- as.character(dataset[["{col}"]])
 todos <- todos[!is.na(todos) & todos != ""]
 p_marco <- mean(todos == "{categoria}")
 c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
@@ -451,7 +451,7 @@ c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]]
 {conclusion} El modelo pasa el test (chi-cuadrado `r round(x2, 2)` < umbral `r round(umbral, 2)`; Pearson
 `r round(pearson, 1)` %). Con el 95 % de confianza, la proporción poblacional de {exito_texto} está entre
 `r round(IC[["inferior"]] * 100, 2)` % y `r round(IC[["superior"]] * 100, 2)` %, y la proporción del marco muestral
-(`r round(p_marco * 100, 2)` %, toda la datos) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
+(`r round(p_marco * 100, 2)` %, todo el dataset) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
 '''
 
 IC_PROPORCION = '''p_m <- mean(exito)                                     # proporción en la muestra

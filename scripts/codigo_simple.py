@@ -49,7 +49,7 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("@URL@", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 '''
 
@@ -61,7 +61,7 @@ if (interactive()) browseURL(file.path(getwd(), "docs/img/r/@PNG@"))
 # ------------------------------------------------------------------------------------- cualitativas
 CUALITATIVA = '''
 # ---- 1. Datos ----
-x <- datos[["@COL@"]]                         # la columna de los datos@PREVIO@
+x <- dataset[["@COL@"]]                         # la columna de los datos@PREVIO@
 x <- as.character(x)                         # como texto
 x <- x[!is.na(x) & x != ""]                  # quita los vacíos
 
@@ -210,7 +210,7 @@ def numerar(bloques):
 
 def discreta(clave, png):
     col, titulo, unidad, n = DISC[clave]
-    datos = (f'\n# ---- 1. Datos ----\nx <- datos[["{col}"]]\nx <- x[!is.na(x)]                                      # quita vacíos\n'
+    datos = (f'\n# ---- 1. Datos ----\nx <- dataset[["{col}"]]\nx <- x[!is.na(x)]                                      # quita vacíos\n'
              "n <- length(x)\ntipico <- x                                            # aquí se agrupan todos los datos\n")
     a = amplitud(f"disc_{clave}.csv")
     cuerpo = numerar([INTERVALOS.replace("@A@", a), GRAFICOS, INDICADORES.replace("@ESCALA@", "")])
@@ -225,7 +225,7 @@ def discreta(clave, png):
 def continua(var, parte, png):
     col, unidad, log, n0 = CONT[var]
     nombre = f"log10 {var}" if log else var
-    lineas = ["", "# ---- 1. Datos ----", f'x <- datos[["{col}"]]', 'tipo <- datos[["Sample Type"]]                        # tipo de roca de cada fila',
+    lineas = ["", "# ---- 1. Datos ----", f'x <- dataset[["{col}"]]', 'tipo <- dataset[["Sample Type"]]                        # tipo de roca de cada fila',
               "tiene <- !is.na(x)                                     # filas con dato",
               "x <- x[tiene]", "tipo <- tipo[tiene]"]
     if log:
@@ -257,7 +257,7 @@ def continua(var, parte, png):
 
 AGRUPACION = '''
 # ---- 5. TDF "por defecto" (como la plantilla): Sturges sobre TODO el rango, en la escala original ----
-x0 <- datos[["@COL@"]]
+x0 <- dataset[["@COL@"]]
 x0 <- x0[!is.na(x0)]
 k0 <- round(1 + 3.3 * log10(length(x0)))
 a0 <- (max(x0) - min(x0)) / k0                         # amplitud sin redondear

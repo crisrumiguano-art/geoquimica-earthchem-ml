@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)
 ```
 
 ## 2. Asignación de variables
@@ -38,8 +38,8 @@ K2O y menos MgO que los de dorsal.
 
 ```{r variables}
 oxidos <- c("SiO2 (wt%)", "Al2O3 (wt%)", "MgO (wt%)", "Na2O (wt%)", "K2O (wt%)")
-volcanica <- grepl("^igneous:volcanic", datos[["Sample Type"]])
-tabla <- na.omit(datos[volcanica, c(oxidos, "Tectonic Group")])
+volcanica <- grepl("^igneous:volcanic", dataset[["Sample Type"]])
+tabla <- na.omit(dataset[volcanica, c(oxidos, "Tectonic Group")])
 tabla <- tabla[tabla[["Tectonic Group"]] != "mixto", ]
 colnames(tabla) <- c("SiO2", "Al2O3", "MgO", "Na2O", "K2O", "grupo")
 tabla$arco <- ifelse(tabla$grupo == "margen convergente", 1, 0)   # 1 = margen convergente

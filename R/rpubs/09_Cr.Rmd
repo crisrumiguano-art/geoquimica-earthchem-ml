@@ -38,15 +38,15 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)    # 159 760 porciones de roca y 75 variables
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)    # 159 760 porciones de roca y 75 variables
 ```
 
 ## 3. Selección de variable
 Se toma la columna y se quitan los vacíos (vacío = no medido, nunca cero). El cromo se pasa a log10 porque va de menos de 1 a más de 10 000 ppm.
 ```{r}
-x <- datos[["Cr (ppm)"]]
-tipo <- datos[["Sample Type"]]                        # tipo de roca de cada fila
+x <- dataset[["Cr (ppm)"]]
+tipo <- dataset[["Sample Type"]]                        # tipo de roca de cada fila
 tiene <- !is.na(x)                                     # filas con dato
 x <- x[tiene]
 tipo <- tipo[tiene]
@@ -307,7 +307,7 @@ res$err <- error[1]
 f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 36.014 / 68,98
 i_mas <- which.max(ni)                                  # posición de la moda (la más frecuente)
 i_menos <- which.min(ni)                                # posición de la menos frecuente
-faltantes <- nrow(datos) - n                            # filas sin este dato
+faltantes <- nrow(dataset) - n                            # filas sin este dato
 frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
 etq <- paste0("[", Li, " - ", Ls, "[", paste0(" (", round(10^Li), " a ", round(10^Ls), " ppm)"))              # texto de cada intervalo
 

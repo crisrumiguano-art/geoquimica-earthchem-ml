@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)
 ```
 
 ## 2. Asignación de variables
@@ -36,8 +36,8 @@ de la química de la roca.
 
 ```{r variables}
 oxidos <- c("SiO2 (wt%)", "Al2O3 (wt%)", "MgO (wt%)", "CaO (wt%)", "Na2O (wt%)", "K2O (wt%)", "P2O5 (wt%)", "MnO (wt%)")
-ignea <- grepl("^igneous", datos[["Sample Type"]])
-tabla <- na.omit(datos[ignea, c(oxidos, "Sample Type")])
+ignea <- grepl("^igneous", dataset[["Sample Type"]])
+tabla <- na.omit(dataset[ignea, c(oxidos, "Sample Type")])
 X <- tabla[, oxidos]
 colnames(X) <- sub(" [(]wt%[)]", "", colnames(X))      # nombres cortos: SiO2, Al2O3, ...
 tipo <- sub("igneous:", "", tabla[["Sample Type"]])   # volcanic:mafic, plutonic:ultramafic, ...

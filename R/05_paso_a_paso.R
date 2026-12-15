@@ -14,7 +14,7 @@
 # Recordatorio de R:
 #   x <- 5            guarda el valor 5 con el nombre x (se lee "x recibe 5").
 #   c(2, 30, 81)      crea un VECTOR: una lista de valores del mismo tipo.
-#   datos$columna      o datos[["columna"]]: saca una columna de una tabla (data.frame) como vector.
+#   dataset$columna      o dataset[["columna"]]: saca una columna de una tabla (data.frame) como vector.
 #   nombre(...)       ejecuta una FUNCIÓN: un bloque de código con nombre que recibe datos entre paréntesis
 #                     (argumentos) y devuelve un resultado. Ej.: mean(c(2, 4)) devuelve 3.
 #   # texto           comentario: R lo ignora; sirve para explicar.
@@ -27,8 +27,8 @@ library(e1071)  # paquete con skewness() (asimetría) y kurtosis() (curtosis)
 # -----------------------------------------------------------------------------------------------------
 # La plantilla usa read.csv(file = "Muestra.csv"). Nuestro archivo de datos está comprimido (.gz): gzfile() lo abre.
 # check.names = FALSE conserva los nombres originales de las columnas, como "SiO2 (wt%)".
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)   # filas y columnas: 159760 y 75
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)   # filas y columnas: 159760 y 75
 
 # Si no se está en RStudio (por ejemplo con Rscript), los gráficos se guardan como PNG en R/salidas/.
 if (!interactive()) png("R/salidas/paso_a_paso_%d.png", width = 1400, height = 900, res = 130)
@@ -36,7 +36,7 @@ if (!interactive()) png("R/salidas/paso_a_paso_%d.png", width = 1400, height = 9
 # =====================================================================================================
 # PARTE A. VARIABLE CUALITATIVA NOMINAL: AMBIENTE TECTÓNICO AGRUPADO
 # =====================================================================================================
-grupo <- datos[["Tectonic Group"]]   # vector con 159760 textos
+grupo <- dataset[["Tectonic Group"]]   # vector con 159760 textos
 grupo <- grupo[grupo != ""]         # se quitan las celdas vacías ("" = sin dato)
 length(grupo)                       # n = 159456 análisis con dato
 
@@ -63,7 +63,7 @@ moda                                # "dorsal y corteza oceanica"
 # =====================================================================================================
 # PARTE B. VARIABLE CUANTITATIVA CONTINUA: SiO2 (wt%)
 # =====================================================================================================
-SiO2 <- datos[["SiO2 (wt%)"]]   # la plantilla hace: SiO2 <- as.numeric(datos[, 16])
+SiO2 <- dataset[["SiO2 (wt%)"]]   # la plantilla hace: SiO2 <- as.numeric(dataset[, 16])
 SiO2 <- na.omit(SiO2)          # quita los NA (análisis donde no se midió SiO2), igual que la plantilla
 n <- length(SiO2)
 n                              # 57031
@@ -161,6 +161,6 @@ if (!interactive()) invisible(dev.off())
 source("R/funciones.R")
 tdf_funcion <- tdf_continua(SiO2, lim = c(lim_inf, lim_sup))
 stopifnot(identical(tdf_funcion$ni, TDF_SiO2$ni), identical(tdf_funcion$Hi_asc, TDF_SiO2$Hiasc))
-tdf_cual <- tdf_cualitativa(datos[["Tectonic Group"]])
+tdf_cual <- tdf_cualitativa(dataset[["Tectonic Group"]])
 stopifnot(identical(tdf_cual$ni, TDF_grupo$ni), identical(tdf_cual$hi, TDF_grupo$hi))
 cat("Comprobado: el paso a paso y las funciones dan exactamente las mismas tablas.\n")

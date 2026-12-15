@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(datos)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(dataset)
 ```
 
 ## 2. Asignación de variables
@@ -36,8 +36,8 @@ en la serie de las tierras raras, así que debería poder estimarse con sus dos 
 cualitativa, el ambiente tectónico, como **variable ficticia (dummy)**.
 
 ```{r variables}
-tabla <- data.frame(Nd = datos[["Nd (ppm)"]], La = datos[["La (ppm)"]], Sm = datos[["Sm (ppm)"]],
-                    grupo = datos[["Tectonic Group"]])
+tabla <- data.frame(Nd = dataset[["Nd (ppm)"]], La = dataset[["La (ppm)"]], Sm = dataset[["Sm (ppm)"]],
+                    grupo = dataset[["Tectonic Group"]])
 tabla <- na.omit(tabla)                                # filas con todo completo
 tabla <- tabla[tabla$Nd > 0 & tabla$La > 0 & tabla$Sm > 0 & tabla$grupo != "mixto", ]
 nrow(tabla)

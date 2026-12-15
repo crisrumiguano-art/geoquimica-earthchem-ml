@@ -9,12 +9,12 @@
 library(openxlsx)   # para guardar Excel (install.packages("openxlsx"))
 
 # ---- 1. Datos ----
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 set.seed(2026)      # semilla: el sorteo sale igual cada vez que se corre
-N <- nrow(datos)     # tamaño de la población (número de filas)
+N <- nrow(dataset)     # tamaño de la población (número de filas)
 
 # Estratos = ambiente tectónico agrupado (las filas sin dato forman su propio estrato)
-estrato <- datos[["Tectonic Group"]]
+estrato <- dataset[["Tectonic Group"]]
 estrato[is.na(estrato) | estrato == ""] <- "sin dato"
 estrato <- sub("oceanica", "oceánica", estrato)      # nombre con tilde (no cambia el sorteo)
 
@@ -67,7 +67,7 @@ comp_estratos
 # Media de tres variables en la población y en cada muestra
 comp_medias <- data.frame()
 for (v in c("SiO2 (wt%)", "MgO (wt%)", "Publication Year")) {
-  valores <- datos[[v]]
+  valores <- dataset[[v]]
   comp_medias <- rbind(comp_medias, data.frame(
     variable = v,
     poblacion = round(mean(valores, na.rm = TRUE), 3),
@@ -81,7 +81,7 @@ comp_medias
 # ---- 6. Repetir cada método 500 veces: ¿cuál es más preciso? ----
 # Cada muestra da una media de SiO2 distinta; cuanto menos varían (error estándar), mejor el método.
 R <- 500
-sio2 <- datos[["SiO2 (wt%)"]]
+sio2 <- dataset[["SiO2 (wt%)"]]
 sim <- matrix(NA, nrow = R, ncol = 3, dimnames = list(NULL, c("aleatoria", "sistematica", "estratificada")))
 for (r in 1:R) sim[r, "aleatoria"] <- mean(sio2[sample(N, n)], na.rm = TRUE)
 for (r in 1:R) sim[r, "sistematica"] <- mean(sio2[sample(k, 1) + (0:(n - 1)) * k], na.rm = TRUE)
@@ -120,11 +120,11 @@ legend("topright", "media poblacional", lty = 2, bty = "n", cex = 0.8)
 dev.off()
 
 # ---- 8. Guardar resultados ----
-datos$Estrato <- estrato
+dataset$Estrato <- estrato
 dir.create("data/muestras", showWarnings = FALSE)
-write.csv(datos[m_aleatoria, ], "data/muestras/muestra_aleatoria.csv", row.names = FALSE, fileEncoding = "UTF-8")
-write.csv(datos[m_sistematica, ], "data/muestras/muestra_sistematica.csv", row.names = FALSE, fileEncoding = "UTF-8")
-write.csv(datos[m_estratificada, ], "data/muestras/muestra_estratificada.csv", row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(dataset[m_aleatoria, ], "data/muestras/muestra_aleatoria.csv", row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(dataset[m_sistematica, ], "data/muestras/muestra_sistematica.csv", row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(dataset[m_estratificada, ], "data/muestras/muestra_estratificada.csv", row.names = FALSE, fileEncoding = "UTF-8")
 
 resumen <- data.frame(dato = c("N (población)", "confianza", "z", "p", "error e", "n0", "n", "k (sistemático)"),
                       valor = c(N, "95 %", z, p, e, round(n0, 1), n, k))

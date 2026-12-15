@@ -174,8 +174,7 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
      la Parte VI del informe (que la lee de ese HTML) usan los mismos veredictos.
   4. **Mapa en grados**: cuadrícula cada 30° rotulada en grados (N/S/E/O) sobre el mapa en EPSG:4087 (la cuadrícula se
      dibuja en el SRC del mapa con paso 30·111 319,49 m; dibujada en EPSG:4326 QGIS repetía los rótulos dentro del mapa).
-  5. **Nada de «base» / «base de datos» en el código ni en la tabla de variables**: el objeto R se llama `datos` (como en
-     el RPubs del docente), `leer_datos()`; los rangos dicen «x ∈ EarthChem PetDB». En `regresion.py` el data.frame de la
+  5. **Nada de «base» / «base de datos» en el código ni en la tabla de variables**: el objeto R se llama `dataset`, `leer_dataset()`; los rangos dicen «x ∈ dataset». En `regresion.py` el data.frame de la
      regresión múltiple pasó a `tabla`.
   Números de las tablas web: ni con punto de miles siempre (9.389), hi con 4 decimales fijos (16,4630). El informe PDF
   se convierte con `wordcraft-cli convert docs/informe_proyecto.docx docs/informe_proyecto.pdf --update-fields` (no hay Word).

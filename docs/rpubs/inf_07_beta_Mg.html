@@ -1594,11 +1594,11 @@ muestra aleatoria mide lo que importa.</p>
 <p><strong>Población, marco muestral y muestra.</strong> La población
 (U) son todas las porciones de roca de la corteza y del manto superior
 de la Tierra: es infinita y nunca se conoce. El <strong>marco
-muestral</strong> es la base EarthChem PetDB (159 760 porciones de roca
-registradas): la lista de la que se sorteó la muestra. Por eso, en
-rigor, la inferencia vale para la población que representa la datos, con
-su sesgo hacia las rocas oceánicas (Lección 3). Al final, la base
-completa sirve para <strong>validar el método</strong>: si el intervalo
+muestral</strong> es el dataset EarthChem PetDB (159 760 porciones de
+roca registradas): la lista de la que se sorteó la muestra. Por eso, en
+rigor, la inferencia vale para la población que representa el dataset,
+con su sesgo hacia las rocas oceánicas (Lección 3). Al final, el dataset
+completo sirve para <strong>validar el método</strong>: si el intervalo
 calculado con la muestra contiene el valor del marco, el procedimiento
 funcionó.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">echo =</span> <span class="cn">TRUE</span>, <span class="at">message =</span> <span class="cn">FALSE</span>, <span class="at">warning =</span> <span class="cn">FALSE</span>, <span class="at">fig.align =</span> <span class="st">&quot;center&quot;</span>)</span>
@@ -1954,17 +1954,17 @@ de la Tierra) no se conoce.</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>)) {</span>
 <span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="fu">download.file</span>(<span class="st">&quot;https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz&quot;</span>, <span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
 <span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>}</span>
-<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>poblacion <span class="ot">&lt;-</span> datos[[<span class="st">&quot;FeOT (wt%)&quot;</span>]]                             <span class="co"># hierro total como FeO</span></span>
-<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>otra <span class="ot">&lt;-</span> datos[[<span class="st">&quot;FeO (wt%)&quot;</span>]] <span class="sc">+</span> <span class="fl">0.8998</span> <span class="sc">*</span> datos[[<span class="st">&quot;Fe2O3 (wt%)&quot;</span>]]   <span class="co"># si falta, se calcula: FeOT = FeO + 0,8998·Fe2O3</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>dataset <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>poblacion <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;FeOT (wt%)&quot;</span>]]                             <span class="co"># hierro total como FeO</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>otra <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;FeO (wt%)&quot;</span>]] <span class="sc">+</span> <span class="fl">0.8998</span> <span class="sc">*</span> dataset[[<span class="st">&quot;Fe2O3 (wt%)&quot;</span>]]   <span class="co"># si falta, se calcula: FeOT = FeO + 0,8998·Fe2O3</span></span>
 <span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>poblacion[<span class="fu">is.na</span>(poblacion)] <span class="ot">&lt;-</span> otra[<span class="fu">is.na</span>(poblacion)]</span>
-<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>otra <span class="ot">&lt;-</span> <span class="fl">0.8998</span> <span class="sc">*</span> datos[[<span class="st">&quot;Fe2O3T (wt%)&quot;</span>]]</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>otra <span class="ot">&lt;-</span> <span class="fl">0.8998</span> <span class="sc">*</span> dataset[[<span class="st">&quot;Fe2O3T (wt%)&quot;</span>]]</span>
 <span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>poblacion[<span class="fu">is.na</span>(poblacion)] <span class="ot">&lt;-</span> otra[<span class="fu">is.na</span>(poblacion)]</span>
-<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>mg <span class="ot">&lt;-</span> datos[[<span class="st">&quot;MgO (wt%)&quot;</span>]] <span class="sc">/</span> <span class="fl">40.30</span>                       <span class="co"># moles de MgO (masa molar 40,30)</span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>mg <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;MgO (wt%)&quot;</span>]] <span class="sc">/</span> <span class="fl">40.30</span>                       <span class="co"># moles de MgO (masa molar 40,30)</span></span>
 <span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>fe <span class="ot">&lt;-</span> poblacion <span class="sc">/</span> <span class="fl">71.85</span>                                      <span class="co"># moles de FeO (masa molar 71,85)</span></span>
 <span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a>poblacion <span class="ot">&lt;-</span> mg <span class="sc">/</span> (mg <span class="sc">+</span> fe)                                  <span class="co"># número de magnesio, entre 0 y 1</span></span>
 <span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a>poblacion[poblacion <span class="sc">&gt;=</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span>                                    <span class="co"># sin hierro medido no hay Mg# (la beta exige &lt; 1)</span></span>
-<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a>poblacion <span class="ot">&lt;-</span> poblacion[datos[[<span class="st">&quot;Sample Type&quot;</span>]] <span class="sc">==</span> <span class="st">&quot;igneous:volcanic:mafic&quot;</span>]</span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a>poblacion <span class="ot">&lt;-</span> poblacion[dataset[[<span class="st">&quot;Sample Type&quot;</span>]] <span class="sc">==</span> <span class="st">&quot;igneous:volcanic:mafic&quot;</span>]</span>
 <span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a>poblacion <span class="ot">&lt;-</span> poblacion[<span class="sc">!</span><span class="fu">is.na</span>(poblacion) <span class="sc">&amp;</span> poblacion <span class="sc">&gt;</span> <span class="dv">0</span>]</span>
 <span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a>media_marco <span class="ot">&lt;-</span> <span class="fu">mean</span>(poblacion)</span>
 <span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="fu">c</span>(<span class="at">media_marco =</span> media_marco, <span class="at">dentro_del_intervalo =</span> media_marco <span class="sc">&gt;=</span> IC[[<span class="st">&quot;inferior&quot;</span>]] <span class="sc">&amp;</span> media_marco <span class="sc">&lt;=</span> IC[[<span class="st">&quot;superior&quot;</span>]])</span></code></pre></div>
@@ -1985,7 +1985,7 @@ de la Tierra) no se conoce.</p>
 Pearson 91.6 %). La mayoría de los basaltos ya perdió parte de su
 magnesio al cristalizar olivino: no son magmas primitivos. Con el 95 %
 de confianza, la media poblacional está entre 0.53 y 0.57 (proporción),
-y la media del marco muestral (0.57, toda la datos) cae dentro del
+y la media del marco muestral (0.57, todo el dataset) cae dentro del
 intervalo.</p>
 </div>
 

@@ -10,11 +10,11 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 
 # ---- 1. Datos ----
-x <- datos[["SiO2 Class"]]                         # la columna de los datos
+x <- dataset[["SiO2 Class"]]                         # la columna de los datos
 nombres <- c(ultrabasica = "ultrabásica", basica = "básica", intermedia = "intermedia", acida = "ácida")   # nombres en español
 cambia <- x %in% names(nombres)
 x[cambia] <- nombres[x[cambia]]               # se reemplazan por el nombre en español

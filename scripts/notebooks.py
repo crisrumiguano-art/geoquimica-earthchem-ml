@@ -29,7 +29,7 @@ from sklearn.preprocessing import StandardScaler
 
 tf.keras.utils.set_random_seed(2026)        # semilla: los resultados se pueden repetir
 
-# Base de datos: si se corre en el repositorio usa la copia local; en Colab la descarga de GitHub (26 MB)
+# Dataset: si se corre en el repositorio usa la copia local; en Colab la descarga de GitHub (26 MB)
 local = "../data/earthchem_limpio.csv.gz"
 url = "https://github.com/{REPO}/raw/main/data/earthchem_limpio.csv.gz"
 base = pd.read_csv(local if os.path.exists(local) else url, low_memory=False)

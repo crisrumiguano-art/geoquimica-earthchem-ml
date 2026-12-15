@@ -3,10 +3,10 @@
 # Nominal y ordinal: ni y hi (la ordinal solo cambia el orden de las categorías; no lleva Ni ni Hi).
 
 source("R/funciones.R")   # carga las funciones del proyecto
-datos <- leer_datos()       # lee los datos (tabla)
+dataset <- leer_dataset()       # lee los datos (tabla)
 
 # Tipo de roca: las categorías con menos de 1 % se juntan en "otros" (gráfico legible)
-tipo <- datos[["Sample Type"]]                       # saca la columna
+tipo <- dataset[["Sample Type"]]                       # saca la columna
 frec <- prop.table(table(tipo))                     # proporción de cada categoría
 tipo[tipo %in% names(frec[frec < 0.01])] <- "otros" # las de < 1 % pasan a "otros"
 
@@ -19,13 +19,13 @@ tipo <- en_espanol(tipo, c("igneous:volcanic:mafic" = "volcánica máfica", "ign
 
 # Lista de variables a analizar: datos (x), título, hoja de Excel y orden (NULL = nominal)
 CASOS <- list(
-  list(x = en_espanol(datos[["Tectonic Group"]], c("dorsal y corteza oceanica" = "dorsal y corteza oceánica")),
+  list(x = en_espanol(dataset[["Tectonic Group"]], c("dorsal y corteza oceanica" = "dorsal y corteza oceánica")),
        titulo = "Ambiente tectónico agrupado", hoja = "Grupo tectonico", orden = NULL),
   list(x = tipo, titulo = "Tipo de roca", hoja = "Tipo de roca", orden = NULL),
-  list(x = en_espanol(datos[["SiO2 Class"]], c(ultrabasica = "ultrabásica", basica = "básica", intermedia = "intermedia", acida = "ácida")),
+  list(x = en_espanol(dataset[["SiO2 Class"]], c(ultrabasica = "ultrabásica", basica = "básica", intermedia = "intermedia", acida = "ácida")),
        titulo = "Clase de roca según SiO2", hoja = "Clase SiO2",
        orden = c("ultrabásica", "básica", "intermedia", "ácida")),           # ordinal: su orden
-  list(x = factor(datos[["Alteration Grade"]], levels = 0:5,                  # factor: códigos 0-5 -> nombres
+  list(x = factor(dataset[["Alteration Grade"]], levels = 0:5,                  # factor: códigos 0-5 -> nombres
                   labels = c("fresca", "leve", "moderada", "extensa", "casi total", "total")),
        titulo = "Grado de alteración", hoja = "Alteracion",
        orden = c("fresca", "leve", "moderada", "extensa", "casi total", "total"))
