@@ -23,7 +23,7 @@ con una muestra aleatoria mide lo que importa.
 **Población, marco muestral y muestra.** La población (U) son todas las porciones de roca de la corteza y del manto
 superior de la Tierra: es infinita y nunca se conoce. El **marco muestral** es la base EarthChem PetDB (159 760 porciones
 de roca registradas): la lista de la que se sorteó la muestra. Por eso, en rigor, la inferencia vale para la población
-que representa la base, con su sesgo hacia las rocas oceánicas (Lección 3). Al final, la base completa sirve para
+que representa la datos, con su sesgo hacia las rocas oceánicas (Lección 3). Al final, la base completa sirve para
 **validar el método**: si el intervalo calculado con la muestra contiene el valor del marco, el procedimiento funcionó.
 
 ```{r carga}
@@ -162,8 +162,8 @@ puede calcular: ¿el intervalo de la muestra la contiene? Es una prueba del mét
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-todos <- as.character(base[["Tectonic Group"]])
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+todos <- as.character(datos[["Tectonic Group"]])
 todos <- todos[!is.na(todos) & todos != ""]
 p_marco <- mean(todos == "margen convergente")
 c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
@@ -174,7 +174,7 @@ c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]]
 El número de porciones de roca de margen convergente en un lote de 10 sigue un **modelo binomial** con n = 10 y p = `r round(p, 3)`. El modelo pasa el test (chi-cuadrado `r round(x2, 2)` < umbral `r round(umbral, 2)`; Pearson
 `r round(pearson, 1)` %). Con el 95 % de confianza, la proporción poblacional de porciones de roca de margen convergente está entre
 `r round(IC[["inferior"]] * 100, 2)` % y `r round(IC[["superior"]] * 100, 2)` %, y la proporción del marco muestral
-(`r round(p_marco * 100, 2)` %, toda la base) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
+(`r round(p_marco * 100, 2)` %, toda la datos) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
 
 ```{r guardar, include = FALSE}
 if (dir.exists("docs/data")) {

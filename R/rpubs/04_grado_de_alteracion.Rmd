@@ -31,20 +31,20 @@ library(dplyr)    # el operador %>% para encadenar pasos
 # =========================
 # Cargar datos
 # =========================
-# La primera vez descarga la base limpia del repositorio del proyecto (26 MB)
+# La primera vez descarga los datos limpios del repositorio del proyecto (26 MB)
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)    # 159 760 porciones de roca y 75 variables
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)    # 159 760 porciones de roca y 75 variables
 ```
 
 ## 3. Selección de variable
 Se toma la columna, se traducen las categorías al español y se quitan los vacíos (vacío = no medido).
 ```{r}
-x <- base[["Alteration Grade"]]                         # la columna de la base
+x <- datos[["Alteration Grade"]]                         # la columna de los datos
 x <- factor(x, levels = 0:5, labels = c("fresca", "leve", "moderada", "extensa", "casi total", "total"))   # códigos 0-5 -> nombres
 x <- as.character(x)                         # como texto
 x <- x[!is.na(x) & x != ""]                  # quita los vacíos
@@ -60,9 +60,8 @@ conteo <- table(factor(x, levels = orden))   # cuenta cada categoría, en ese or
 categoria <- names(conteo)
 ni <- as.vector(conteo)                      # frecuencia absoluta
 hi <- round(ni / sum(ni) * 100, 4)           # frecuencia relativa (%), 4 decimales
-Ni <- cumsum(ni)                             # acumulada absoluta (solo ordinales)
-Hi <- round(cumsum(ni) / sum(ni) * 100, 2)   # acumulada relativa (%)
-TDF <- data.frame(categoria, ni, hi, Ni, Hi)
+TDF <- data.frame(categoria, ni, hi)         # ordinal: ni y hi, sin acumuladas
+orden[median(as.integer(factor(x, levels = orden)))]   # mediana: la categoría del medio, en su orden
 # hi con 4 decimales (indicación del docente) para que la columna sume 100 %. Si aun así
 # queda 0,0001 de más o de menos, se ajusta en la categoría con mayor resto al redondear
 exacto <- ni / sum(ni) * 100
@@ -71,8 +70,8 @@ faltan <- round((100 - sum(hi)) * 10000)
 mayor_resto <- order(exacto - hi, decreasing = TRUE)[seq_len(faltan)]
 hi[mayor_resto] <- hi[mayor_resto] + 0.0001
 TDF$hi <- hi
-TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi), Ni = NA, Hi = NA))
-colnames(TDF_suma) <- c("Grado de alteración", "ni", "hi(%)", "Ni", "Hi(%)")
+TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))
+colnames(TDF_suma) <- c("Grado de alteración", "ni", "hi(%)")
 
 TDF_suma %>%
   gt() %>%
@@ -203,7 +202,7 @@ En una variable cualitativa solo tiene sentido la moda y, por ser ordinal, la me
 # INDICADORES ESTADÍSTICOS
 # =========================
 Mo <- paste(categoria[ni == max(ni)], collapse = " - ")   # moda
-Me <- categoria[which(Hi >= 50)[1]]    # mediana: primera categoría donde Hi llega al 50 %
+Me <- orden[median(as.integer(factor(x, levels = orden)))]   # mediana: la categoría del medio
 
 tabla_indicadores <- data.frame(Variable = "Grado de alteración", Rango = "-", X = "-", Me = Me, Mo = Mo,
                                 V = "-", Sd = "-", Cv = "-", As = "-", K = "-", Valores_Atipicos = "-")
@@ -230,18 +229,26 @@ tabla_indicadores %>%
 ```
 
 ```{r, include = FALSE}
-f <- function(v, d = 2) format(round(v, d), big.mark = if (abs(v) >= 10000) " " else "", decimal.mark = ",")
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")
 res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 ```
 
-```{r, include = FALSE}
-i_mas <- which.max(ni); i_menos <- which.min(ni)
-faltantes <- nrow(base) - sum(ni)                       # filas de la base sin este dato
+## 7. Conclusión
+```{r}
+# =========================
+# DATOS PARA LA CONCLUSIÓN
+# =========================
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 36.014 / 68,98
+i_mas <- which.max(ni)                                  # posición de la moda (la más frecuente)
+i_menos <- which.min(ni)                                # posición de la menos frecuente
+faltantes <- nrow(datos) - sum(ni)                      # filas sin este dato
 frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
-conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"   # peso de la moda
+# Grado de concentración: peso de la categoría modal
+conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"
+
+c(categorias = length(ni), modal_pct = round(max(hi), 2), faltantes = faltantes)
 ```
 
-## 7. Conclusión
 **Grado de alteración** presenta `r length(ni)` categorías y `r f(sum(ni), 0)` datos, `r frase_falt`. Su valor más frecuente es **`r categoria[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos frecuente es **`r categoria[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos])` %).
 
 Se trata de un conjunto cuyos valores se concentran de forma **`r conc`** sobre la categoría dominante.

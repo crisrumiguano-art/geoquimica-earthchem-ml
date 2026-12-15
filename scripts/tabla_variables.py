@@ -189,29 +189,29 @@ OTRAS = {
 # Con pocas categorías se enumeran; con muchas, se nombra el conjunto.
 CUALITATIVAS = {
     "Sample Name": ("D={x / x ∈ códigos de identificación de muestras}",
-                    "R={x / x ∈ códigos de muestra ^ x ∈ base de datos}"),
+                    "R={x / x ∈ códigos de muestra ^ x ∈ EarthChem PetDB}"),
     "Sample URL": ("D={x / x ∈ direcciones web de fichas de PetDB}",
-                   "R={x / x ∈ direcciones web de PetDB ^ x ∈ base de datos}"),
+                   "R={x / x ∈ direcciones web de PetDB ^ x ∈ EarthChem PetDB}"),
     "Citation": ("D={x / x ∈ artículos científicos publicados}",
-                 "R={x / x ∈ artículos científicos ^ x ∈ base de datos}"),
+                 "R={x / x ∈ artículos científicos ^ x ∈ EarthChem PetDB}"),
     "Analyzed Material": ("D={roca total, vidrio, mineral, roca total o vidrio sin especificar}",
                           "R={roca total, roca total o vidrio sin especificar}"),
     "Sample Type": ("D={x / x ∈ clases de roca: ígneas, metamórficas, sedimentarias y otras}",
-                    "R={x / x ∈ clases de roca ^ x ∈ base de datos}"),
+                    "R={x / x ∈ clases de roca ^ x ∈ EarthChem PetDB}"),
     "Sample SubType": ("D={x / x ∈ nombres petrográficos de roca}",
-                       "R={x / x ∈ nombres de roca ^ x ∈ base de datos}"),
+                       "R={x / x ∈ nombres de roca ^ x ∈ EarthChem PetDB}"),
     "Geographic Features": ("D={x / x ∈ océanos, países y regiones de la Tierra}",
-                            "R={x / x ∈ océanos, países y regiones ^ x ∈ base de datos}"),
+                            "R={x / x ∈ océanos, países y regiones ^ x ∈ EarthChem PetDB}"),
     "Tectonic Setting": ("D={x / x ∈ ambientes tectónicos}",
-                         "R={x / x ∈ ambientes tectónicos ^ x ∈ base de datos}"),
+                         "R={x / x ∈ ambientes tectónicos ^ x ∈ EarthChem PetDB}"),
     "Rock Texture": ("D={x / x ∈ texturas petrográficas}",
-                     "R={x / x ∈ texturas petrográficas ^ x ∈ base de datos}"),
+                     "R={x / x ∈ texturas petrográficas ^ x ∈ EarthChem PetDB}"),
     "Sample Alteration": ("D={fresca, levemente alterada, moderadamente alterada, extensamente alterada, casi totalmente alterada, totalmente alterada}",
                           "R={fresca, levemente alterada, moderadamente alterada, extensamente alterada, casi totalmente alterada, totalmente alterada}"),
     "Geologic Age": ("D={x / x ∈ unidades de la Tabla Cronoestratigráfica Internacional}",
-                     "R={x / x ∈ unidades cronoestratigráficas ^ x ∈ base de datos}"),
+                     "R={x / x ∈ unidades cronoestratigráficas ^ x ∈ EarthChem PetDB}"),
     "Expedition": ("D={x / x ∈ campañas de muestreo}",
-                   "R={x / x ∈ campañas de muestreo ^ x ∈ base de datos}"),
+                   "R={x / x ∈ campañas de muestreo ^ x ∈ EarthChem PetDB}"),
     "Tectonic Group": ("D={dorsal y corteza oceánica, intraplaca y rift, margen convergente, mixto}",
                        "R={dorsal y corteza oceánica, intraplaca y rift, margen convergente, mixto}"),
     "Alteration Grade": ("D={fresca, leve, moderada, extensa, casi total, total}",
@@ -220,7 +220,7 @@ CUALITATIVAS = {
                    "R={ultrabásica, básica, intermedia, ácida}"),
 }
 # El individuo es la porción de roca, no el análisis (observación del docente, 16/11/2026)
-INDIVIDUO = "de cada una de las porciones de roca de la base EarthChem PetDB"
+INDIVIDUO = "de cada una de las porciones de roca de EarthChem PetDB"
 
 
 def metodos_crudos(cruda, columnas):

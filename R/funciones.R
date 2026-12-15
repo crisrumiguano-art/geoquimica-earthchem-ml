@@ -24,9 +24,9 @@ tabla_web <- function(tabla, nombre) {
             row.names = FALSE, fileEncoding = "UTF-8")             # sin números de fila; con tildes
 }
 
-# QUÉ HACE: lee la base de datos completa.
+# QUÉ HACE: lee los datos completos.
 # RECIBE: ruta del archivo.   DEVUELVE: tabla de 159 760 filas × 75 columnas.
-leer_base <- function(ruta = "data/earthchem_limpio.csv.gz") {
+leer_datos <- function(ruta = "data/earthchem_limpio.csv.gz") {
   read.csv(gzfile(ruta, encoding = "UTF-8"),  # gzfile = abre el archivo comprimido .gz
            check.names = FALSE)               # deja los nombres tal cual: "SiO2 (wt%)"
 }
@@ -42,10 +42,7 @@ tdf_cualitativa <- function(x, orden = NULL) {
        else table(factor(x, levels = orden))        # ordinal: cuenta en su orden natural
   tdf <- data.frame(categoria = names(f), ni = as.vector(f))  # ni = frecuencia absoluta
   tdf$hi <- round(tdf$ni / sum(tdf$ni) * 100, 2)    # hi = frecuencia relativa (%)
-  if (!is.null(orden)) {                            # solo ordinales: acumuladas
-    tdf$Ni_asc <- cumsum(tdf$ni)                     # cumsum = suma acumulada
-    tdf$Hi_asc <- round(cumsum(tdf$ni) / sum(tdf$ni) * 100, 2)
-  }
+  # nominal y ordinal: solo ni y hi (en la ordinal no van Ni ni Hi, indicación del docente)
   tdf                                               # devuelve la tabla
 }
 

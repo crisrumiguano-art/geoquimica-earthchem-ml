@@ -9,7 +9,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña" />
+<meta name="author" content="Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña" />
 
 
 <title>Serie de tiempo: análisis publicados por año</title>
@@ -1573,7 +1573,7 @@ año</h1>
 <h3 class="subtitle">Unidad 3 · Regresión · Geoquímica de rocas con
 datos de EarthChem PetDB</h3>
 <h4 class="author">Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn
-Bustamante, Jessica Haro, Jhonattan Ligña</h4>
+Bustamante, Jessica Haro y Jhonattan Ligña</h4>
 <h4 class="date">Noviembre de 2026</h4>
 
 </div>
@@ -1594,8 +1594,8 @@ ningún valor que falte.</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">dir.create</span>(<span class="st">&quot;data&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">download.file</span>(<span class="st">&quot;https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz&quot;</span>, <span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>}</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">dim</span>(base)</span></code></pre></div>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">dim</span>(datos)</span></code></pre></div>
 <pre><code>## [1] 159760     75</code></pre>
 </div>
 <div id="la-serie" class="section level2">
@@ -1603,7 +1603,7 @@ ningún valor que falte.</p>
 <p>Cantidad de análisis de la base publicados cada año, de 1965 a 2024
 (2025 está incompleto porque la base se descargó en octubre de 2026 y
 las publicaciones tardan en cargarse).</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>anio <span class="ot">&lt;-</span> base[[<span class="st">&quot;Publication Year&quot;</span>]]</span>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>anio <span class="ot">&lt;-</span> datos[[<span class="st">&quot;Publication Year&quot;</span>]]</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>conteo <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">factor</span>(anio, <span class="at">levels =</span> <span class="dv">1965</span><span class="sc">:</span><span class="dv">2024</span>))</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>serie <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">as.vector</span>(conteo), <span class="at">start =</span> <span class="dv">1965</span>)           <span class="co"># serie de tiempo anual</span></span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">anio =</span> <span class="dv">1965</span><span class="sc">:</span><span class="dv">2024</span>, <span class="at">analisis =</span> <span class="fu">as.vector</span>(conteo))[<span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">60</span>, <span class="at">by =</span> <span class="dv">5</span>), ], <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>

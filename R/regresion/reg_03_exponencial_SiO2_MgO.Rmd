@@ -1,7 +1,7 @@
 ---
 title: "Regresión exponencial: sílice y magnesio"
 subtitle: "Unidad 3 · Regresión · Geoquímica de rocas con datos de EarthChem PetDB"
-author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
 date: "Noviembre de 2026"
 output:
   html_document:
@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)
 ```
 
 ## 2. Asignación de variables
@@ -34,8 +34,8 @@ dim(base)
 **x = SiO2 (wt%)** (variable independiente) e **y = MgO (wt%)** (variable dependiente). Cuando un magma se enfría, primero cristalizan el olivino y el piroxeno, ricos en magnesio: el líquido que queda tiene cada vez más sílice y menos magnesio (diferenciación magmática).
 
 ```{r variables}
-x <- base[["SiO2 (wt%)"]]
-y <- base[["MgO (wt%)"]]
+x <- datos[["SiO2 (wt%)"]]
+y <- datos[["MgO (wt%)"]]
 completos <- !is.na(x) & !is.na(y) & x > 0 & y > 0    # filas con los dos datos
 x <- x[completos]
 y <- y[completos]

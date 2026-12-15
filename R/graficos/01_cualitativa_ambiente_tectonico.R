@@ -5,16 +5,16 @@
 # Las líneas con # son explicaciones (R no las ejecuta).
 # =========================================================================================
 
-# ---- 0. Leer la base de datos (la primera vez la descarga, 26 MB) ----
+# ---- 0. Leer los datos (la primera vez la descarga, 26 MB) ----
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 
 # ---- 1. Datos ----
-x <- base[["Tectonic Group"]]                         # la columna de la base
+x <- datos[["Tectonic Group"]]                         # la columna de los datos
 nombres <- c("dorsal y corteza oceanica" = "dorsal y corteza oceánica")   # nombres en español
 cambia <- x %in% names(nombres)
 x[cambia] <- nombres[x[cambia]]               # se reemplazan por el nombre en español

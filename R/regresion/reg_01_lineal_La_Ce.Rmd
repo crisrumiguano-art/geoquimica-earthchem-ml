@@ -1,7 +1,7 @@
 ---
 title: "Regresión lineal: lantano y cerio"
 subtitle: "Unidad 3 · Regresión · Geoquímica de rocas con datos de EarthChem PetDB"
-author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
 date: "Noviembre de 2026"
 output:
   html_document:
@@ -25,8 +25,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)
 ```
 
 ## 2. Asignación de variables
@@ -34,8 +34,8 @@ dim(base)
 **x = La (ppm)** (variable independiente) e **y = Ce (ppm)** (variable dependiente). Son tierras raras vecinas en la tabla periódica, con radio iónico y carga casi iguales: entran y salen juntas de los minerales, así que su proporción casi no cambia (Ce ≈ 2·La). Unos pocos análisis tienen La cercano a 1 000 ppm con apenas 26 ppm de Ce, una razón imposible en rocas naturales (errores de carga o anomalías de Ce extremas): tienen una distancia de Cook enorme y tiran la recta hacia abajo. Se ajusta con las rocas de razón Ce/La entre 0,5 y 5.
 
 ```{r variables}
-x <- base[["La (ppm)"]]
-y <- base[["Ce (ppm)"]]
+x <- datos[["La (ppm)"]]
+y <- datos[["Ce (ppm)"]]
 completos <- !is.na(x) & !is.na(y) & x > 0 & y > 0    # filas con los dos datos
 x <- x[completos]
 y <- y[completos]
@@ -47,7 +47,7 @@ razon <- y / x                                         # Ce/La: en rocas natural
 natural <- razon >= 0.5 & razon <= 5
 c(pares = length(x), fuera_de_0.5_a_5 = sum(!natural), porcentaje = round(mean(!natural) * 100, 1))
 c(pendiente_con_todos = coef(todos)[[2]], pendiente_sin_esos = coef(lm(y[natural] ~ x[natural]))[[2]])
-x <- x[natural]                                        # el modelo se ajusta sin ellos (no se borran de la base)
+x <- x[natural]                                        # el modelo se ajusta sin ellos (no se borran de la datos)
 y <- y[natural]
 length(x)                                              # número de pares
 ```

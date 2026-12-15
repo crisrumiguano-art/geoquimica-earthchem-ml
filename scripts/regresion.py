@@ -52,8 +52,8 @@ if (!file.exists("data/earthchem_limpio.csv.gz")) {{
   dir.create("data", showWarnings = FALSE)
   download.file("{url}data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }}
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)
 ```
 '''
 
@@ -63,8 +63,8 @@ SIMPLE = '''
 **x = {nx}** (variable independiente) e **y = {ny}** (variable dependiente). {porque}
 
 ```{{r variables}}
-x <- base[["{cx}"]]
-y <- base[["{cy}"]]
+x <- datos[["{cx}"]]
+y <- datos[["{cy}"]]
 completos <- !is.na(x) & !is.na(y) & x > 0 & y > 0    # filas con los dos datos
 x <- x[completos]
 y <- y[completos]{filtro}
@@ -289,27 +289,27 @@ en la serie de las tierras raras, así que debería poder estimarse con sus dos 
 cualitativa, el ambiente tectónico, como **variable ficticia (dummy)**.
 
 ```{r variables}
-datos <- data.frame(Nd = base[["Nd (ppm)"]], La = base[["La (ppm)"]], Sm = base[["Sm (ppm)"]],
-                    grupo = base[["Tectonic Group"]])
-datos <- na.omit(datos)                                # filas con todo completo
-datos <- datos[datos$Nd > 0 & datos$La > 0 & datos$Sm > 0 & datos$grupo != "mixto", ]
-nrow(datos)
+tabla <- data.frame(Nd = datos[["Nd (ppm)"]], La = datos[["La (ppm)"]], Sm = datos[["Sm (ppm)"]],
+                    grupo = datos[["Tectonic Group"]])
+tabla <- na.omit(tabla)                                # filas con todo completo
+tabla <- tabla[tabla$Nd > 0 & tabla$La > 0 & tabla$Sm > 0 & tabla$grupo != "mixto", ]
+nrow(tabla)
 ```
 
 ## 3. Tabla de valores
 
 ```{r tabla}
-knitr::kable(head(datos, 10), caption = "Tabla N° 1: primeras 10 filas")
+knitr::kable(head(tabla, 10), caption = "Tabla N° 1: primeras 10 filas")
 ```
 
 ## 4. Diagrama de dispersión y matriz de correlación
 
 ```{r dispersion, fig.width = 8, fig.height = 7}
 set.seed(2026)
-dibujo <- datos[sample(nrow(datos), 3000), c("Nd", "La", "Sm")]   # 3000 puntos para que se vea
-dibujo <- dibujo[dibujo$Nd < quantile(datos$Nd, 0.995), ]          # sin el 0,5 % más extremo
+dibujo <- tabla[sample(nrow(tabla), 3000), c("Nd", "La", "Sm")]   # 3000 puntos para que se vea
+dibujo <- dibujo[dibujo$Nd < quantile(tabla$Nd, 0.995), ]          # sin el 0,5 % más extremo
 pairs(dibujo, pch = 16, cex = 0.4, col = rgb(0.22, 0.53, 0.9, 0.3), main = "Gráfica N° 1: Dispersión por pares")
-R <- cor(datos[, c("Nd", "La", "Sm")])
+R <- cor(tabla[, c("Nd", "La", "Sm")])
 knitr::kable(round(R, 3), caption = "Tabla N° 2: matriz de correlación")
 ```
 
@@ -317,7 +317,7 @@ Las dos explicativas están muy correlacionadas entre sí (La–Sm r = `r round(
 **multicolinealidad**. No impide predecir, pero hace que los coeficientes por separado sean menos estables.
 
 ```{r vif}
-r2_La_Sm <- summary(lm(La ~ Sm, data = datos))$r.squared
+r2_La_Sm <- summary(lm(La ~ Sm, data = tabla))$r.squared
 VIF <- 1 / (1 - r2_La_Sm)                              # factor de inflación de la varianza
 VIF                                                    # más de 10 = multicolinealidad fuerte
 ```
@@ -327,18 +327,18 @@ VIF                                                    # más de 10 = multicolin
 Modelo lineal múltiple: y = a + b1·x1 + b2·x2. En forma matricial, β = (XᵀX)⁻¹·Xᵀy; `lm()` hace ese cálculo.
 
 ```{r conjetura}
-modelo <- lm(Nd ~ La + Sm, data = datos)
+modelo <- lm(Nd ~ La + Sm, data = tabla)
 coef(modelo)
 # El mismo cálculo con matrices:
-X <- cbind(1, datos$La, datos$Sm)
-beta <- solve(t(X) %*% X) %*% t(X) %*% datos$Nd
+X <- cbind(1, tabla$La, tabla$Sm)
+beta <- solve(t(X) %*% X) %*% t(X) %*% tabla$Nd
 round(t(beta), 4)
 ```
 
 ```{r plano, fig.width = 8, fig.height = 5.5}
 predicho <- predict(modelo)
-plot(predicho, datos$Nd, pch = 16, cex = 0.4, col = rgb(0.22, 0.53, 0.9, 0.25), las = 1,
-     xlim = c(0, quantile(datos$Nd, 0.995)), ylim = c(0, quantile(datos$Nd, 0.995)),   # zoom al 99,5 %
+plot(predicho, tabla$Nd, pch = 16, cex = 0.4, col = rgb(0.22, 0.53, 0.9, 0.25), las = 1,
+     xlim = c(0, quantile(tabla$Nd, 0.995)), ylim = c(0, quantile(tabla$Nd, 0.995)),   # zoom al 99,5 %
      main = "Gráfica N° 2: Nd real vs Nd del modelo", xlab = "Nd del modelo (ppm)", ylab = "Nd real (ppm)")
 abline(a = 0, b = 1, col = "#d95926", lwd = 3)
 ```
@@ -346,7 +346,7 @@ abline(a = 0, b = 1, col = "#d95926", lwd = 3)
 **Con variable ficticia.** El ambiente tectónico entra como dos columnas 0/1 (la tercera categoría es la referencia).
 
 ```{r dummy}
-modelo_dummy <- lm(Nd ~ La + Sm + grupo, data = datos)
+modelo_dummy <- lm(Nd ~ La + Sm + grupo, data = tabla)
 round(coef(modelo_dummy), 4)
 c(R2_sin_dummy = summary(modelo)$r.squared, R2_con_dummy = summary(modelo_dummy)$r.squared)
 ```
@@ -362,7 +362,7 @@ knitr::kable(data.frame(modelo = "múltiple", R = round(r, 4), R2_porcentaje = r
 
 ```{r residuos, fig.width = 8, fig.height = 4.5}
 plot(predicho, residuals(modelo), pch = 16, cex = 0.4, col = rgb(0.22, 0.53, 0.9, 0.25), las = 1,
-     xlim = c(0, quantile(datos$Nd, 0.995)), ylim = quantile(residuals(modelo), c(0.0025, 0.9975)),
+     xlim = c(0, quantile(tabla$Nd, 0.995)), ylim = quantile(residuals(modelo), c(0.0025, 0.9975)),
      main = "Gráfica N° 3: Residuos", xlab = "Nd del modelo (ppm)", ylab = "Residuo (ppm)")
 abline(h = 0, col = "#d95926", lwd = 2)
 ```
@@ -373,7 +373,7 @@ Las concentraciones son positivas: el modelo vale dentro del rango medido de La 
 que existen en la naturaleza (La y Sm suben juntos; un La muy alto con Sm muy bajo no se da).
 
 ```{r restricciones}
-sapply(datos[, c("La", "Sm")], range)
+sapply(tabla[, c("La", "Sm")], range)
 ```
 
 ## 8. Estimación de pronósticos
@@ -397,7 +397,7 @@ ficticia casi no mejora el ajuste: las tierras raras se mueven juntas en cualqui
 if (dir.exists("docs/data")) {
   dir.create("docs/data/regresion", showWarnings = FALSE)
   write.csv(data.frame(documento = "reg_06_multiple_Nd", modelo = "múltiple", x = "La (ppm), Sm (ppm)", y = "Nd (ppm)",
-                       n = nrow(datos), ecuacion = paste0("y = ", round(coef(modelo)[1], 3), " + ", round(coef(modelo)[2], 3),
+                       n = nrow(tabla), ecuacion = paste0("y = ", round(coef(modelo)[1], 3), " + ", round(coef(modelo)[2], 3),
                        "x1 + ", round(coef(modelo)[3], 3), "x2"), r = r, r2 = R2,
                        pronostico = paste0("La = 20, Sm = 5 -> Nd = ", round(y0, 2))),
             "docs/data/regresion/reg_06_multiple_Nd.csv", row.names = FALSE, fileEncoding = "UTF-8")
@@ -412,7 +412,7 @@ Cantidad de análisis de la base publicados cada año, de 1965 a 2024 (2025 est�
 en octubre de 2026 y las publicaciones tardan en cargarse).
 
 ```{r serie}
-anio <- base[["Publication Year"]]
+anio <- datos[["Publication Year"]]
 conteo <- table(factor(anio, levels = 1965:2024))
 serie <- ts(as.vector(conteo), start = 1965)           # serie de tiempo anual
 knitr::kable(data.frame(anio = 1965:2024, analisis = as.vector(conteo))[seq(1, 60, by = 5), ], row.names = FALSE,
@@ -505,7 +505,7 @@ razon <- y / x                                         # Ce/La: en rocas natural
 natural <- razon >= 0.5 & razon <= 5
 c(pares = length(x), fuera_de_0.5_a_5 = sum(!natural), porcentaje = round(mean(!natural) * 100, 1))
 c(pendiente_con_todos = coef(todos)[[2]], pendiente_sin_esos = coef(lm(y[natural] ~ x[natural]))[[2]])
-x <- x[natural]                                        # el modelo se ajusta sin ellos (no se borran de la base)
+x <- x[natural]                                        # el modelo se ajusta sin ellos (no se borran de la datos)
 y <- y[natural]"""
 MULTIVARIADO = '''
 ## 2. Asignación de variables
@@ -515,11 +515,11 @@ de la química de la roca.
 
 ```{r variables}
 oxidos <- c("SiO2 (wt%)", "Al2O3 (wt%)", "MgO (wt%)", "CaO (wt%)", "Na2O (wt%)", "K2O (wt%)", "P2O5 (wt%)", "MnO (wt%)")
-ignea <- grepl("^igneous", base[["Sample Type"]])
-datos <- na.omit(base[ignea, c(oxidos, "Sample Type")])
-X <- datos[, oxidos]
+ignea <- grepl("^igneous", datos[["Sample Type"]])
+tabla <- na.omit(datos[ignea, c(oxidos, "Sample Type")])
+X <- tabla[, oxidos]
 colnames(X) <- sub(" [(]wt%[)]", "", colnames(X))      # nombres cortos: SiO2, Al2O3, ...
-tipo <- sub("igneous:", "", datos[["Sample Type"]])   # volcanic:mafic, plutonic:ultramafic, ...
+tipo <- sub("igneous:", "", tabla[["Sample Type"]])   # volcanic:mafic, plutonic:ultramafic, ...
 nrow(X)
 ```
 
@@ -603,19 +603,19 @@ K2O y menos MgO que los de dorsal.
 
 ```{r variables}
 oxidos <- c("SiO2 (wt%)", "Al2O3 (wt%)", "MgO (wt%)", "Na2O (wt%)", "K2O (wt%)")
-volcanica <- grepl("^igneous:volcanic", base[["Sample Type"]])
-datos <- na.omit(base[volcanica, c(oxidos, "Tectonic Group")])
-datos <- datos[datos[["Tectonic Group"]] != "mixto", ]
-colnames(datos) <- c("SiO2", "Al2O3", "MgO", "Na2O", "K2O", "grupo")
-datos$arco <- ifelse(datos$grupo == "margen convergente", 1, 0)   # 1 = margen convergente
-table(datos$arco)
+volcanica <- grepl("^igneous:volcanic", datos[["Sample Type"]])
+tabla <- na.omit(datos[volcanica, c(oxidos, "Tectonic Group")])
+tabla <- tabla[tabla[["Tectonic Group"]] != "mixto", ]
+colnames(tabla) <- c("SiO2", "Al2O3", "MgO", "Na2O", "K2O", "grupo")
+tabla$arco <- ifelse(tabla$grupo == "margen convergente", 1, 0)   # 1 = margen convergente
+table(tabla$arco)
 ```
 
 ## 3. Tabla de valores
 
 ```{r tabla}
-knitr::kable(head(datos[, c("SiO2", "Al2O3", "MgO", "Na2O", "K2O", "arco")], 10), caption = "Tabla N° 1: primeras 10 filas")
-knitr::kable(aggregate(cbind(SiO2, Al2O3, MgO, Na2O, K2O) ~ arco, data = datos, FUN = mean), digits = 2,
+knitr::kable(head(tabla[, c("SiO2", "Al2O3", "MgO", "Na2O", "K2O", "arco")], 10), caption = "Tabla N° 1: primeras 10 filas")
+knitr::kable(aggregate(cbind(SiO2, Al2O3, MgO, Na2O, K2O) ~ arco, data = tabla, FUN = mean), digits = 2,
              caption = "Tabla N° 2: media de cada óxido en arco (1) y no arco (0)")
 ```
 
@@ -625,9 +625,9 @@ El 80 % de las filas se usa para ajustar el modelo y el 20 % restante para proba
 
 ```{r division}
 set.seed(2026)
-entrena <- sample(nrow(datos), round(0.8 * nrow(datos)))
-d_ent <- datos[entrena, ]
-d_prueba <- datos[-entrena, ]
+entrena <- sample(nrow(tabla), round(0.8 * nrow(tabla)))
+d_ent <- tabla[entrena, ]
+d_prueba <- tabla[-entrena, ]
 c(entrenamiento = nrow(d_ent), prueba = nrow(d_prueba))
 ```
 
@@ -695,7 +695,7 @@ exactitud, porque combina los óxidos de forma no lineal.
 if (dir.exists("docs/data")) {
   dir.create("docs/data/regresion", showWarnings = FALSE)
   write.csv(data.frame(documento = "reg_09_logistica_arco", modelo = "logístico", x = "SiO2, Al2O3, MgO, Na2O, K2O",
-                       y = "margen convergente (0/1)", n = nrow(datos), ecuacion = "p = 1 / (1 + e^(-z))",
+                       y = "margen convergente (0/1)", n = nrow(tabla), ecuacion = "p = 1 / (1 + e^(-z))",
                        r = NA, r2 = NA, pronostico = paste0("andesita -> ", round(p_nuevas[1] * 100), " % arco; exactitud ",
                        round(exactitud, 1), " %")),
             "docs/data/regresion/reg_09_logistica_arco.csv", row.names = FALSE, fileEncoding = "UTF-8")

@@ -158,6 +158,29 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
 
 ## Web (GitHub Pages)
 
+- **Correcciones del docente (14/12/2026, nota 1,1/2; «ya no pueden haber este tipo de errores»):**
+  1. **Objetivos** con la estructura del proyecto modelo (geoquimicaglobal.framer.website/introduccion): rótulos
+     «General» y «Específicos»; general = «Aplicar métodos estadísticos y machine learning para el análisis estadístico
+     de … mediante herramientas computacionales»; específicos con rótulo y verbo, en este orden: «Descripción
+     estadística: Conocer…», «Análisis de relaciones entre variables: Deducir…», «Aplicación de modelos de probabilidad:
+     Emplear…». Las fotos se quedan (pedido del 21/10).
+  2. **Ordinales sin Ni ni Hi**: nominal y ordinal llevan solo ni, hi y TOTAL (las acumuladas son solo de las
+     cuantitativas). Se cambió en `codigo_simple.py`, `funciones.R`/`01_cualitativas.R` (CSV de la web), `rpubs.py` y
+     `/descriptiva/`; la mediana ordinal se calcula sin acumuladas (`orden[median(as.integer(factor(x, levels = orden)))]`).
+  3. **Conclusiones con una sola estructura en todas partes**: la sección 7 de cada RPubs (código visible que calcula las
+     cifras + 3 párrafos: categorías/datos/faltantes/moda/menos frecuente · concentración · «Por todo lo anterior…
+     beneficioso/perjudicial… porque…»). `rpubs.py` copia esos párrafos a `docs/data/conclusiones_rpubs.json` y
+     `/descriptiva/` los muestra bajo cada variable (no hay lecturas escritas a mano). La tabla de `/conclusiones/` y
+     la Parte VI del informe (que la lee de ese HTML) usan los mismos veredictos.
+  4. **Mapa en grados**: cuadrícula cada 30° rotulada en grados (N/S/E/O) sobre el mapa en EPSG:4087 (la cuadrícula se
+     dibuja en el SRC del mapa con paso 30·111 319,49 m; dibujada en EPSG:4326 QGIS repetía los rótulos dentro del mapa).
+  5. **Nada de «base» / «base de datos» en el código ni en la tabla de variables**: el objeto R se llama `datos` (como en
+     el RPubs del docente), `leer_datos()`; los rangos dicen «x ∈ EarthChem PetDB». En `regresion.py` el data.frame de la
+     regresión múltiple pasó a `tabla`.
+  Números de las tablas web: ni con punto de miles siempre (9.389), hi con 4 decimales fijos (16,4630). El informe PDF
+  se convierte con `wordcraft-cli convert docs/informe_proyecto.docx docs/informe_proyecto.pdf --update-fields` (no hay Word).
+  Tras regenerar: `R/connect_cloud/publicar.R` y reemplazo en RPubs con los ids (los 25 tienen id).
+
 - Se publica desde la rama `main`, carpeta `/docs`. Cualquier push a `docs/` actualiza la web en ~1 min.
 - Repo público: GitHub Pages gratis no funciona en repos privados.
 - Una página por unidad. Orden del menú: Introducción (la portada, `/`; en el menú dice «Introducción» y no «Inicio»
@@ -217,8 +240,7 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
   Ubicacion/Plantilla1.qpt`, logo `data/gis/UCE.png`).
 - Mapa QGIS en **EPSG:4087** (equidistante cilíndrica WGS84, metros): 1° = 111,32 km en todo el mapa, así la escala,
   la barra en km y la cuadrícula coinciden (el docente objetó que en EPSG:4326 no cuadraban, 29/10/2026). Cuadrícula
-  y rótulos **en metros** cada 2 500 000 m (`PASO`), como la plantilla UTM: mezclar rótulos en grados con un mapa en
-  metros también fue objetado. Barra con punto de miles (`QgsBasicNumericFormat`).
+  y rótulos en metros al principio; **desde el 14/12/2026 el docente pidió grados** (ver arriba). Barra con punto de miles (`QgsBasicNumericFormat`).
 - **El código R que se muestra y se explica es SIMPLE** (pedido del equipo, 08/11/2026): paso a paso, sin funciones
   propias, como la plantilla del docente. `R/graficos/` y el botón «Código R» salen de `scripts/codigo_simple.py`;
   cada plantilla reproduce el PNG byte a byte (probarlo al tocarlas). `funciones.R` + 01–03 quedan solo para

@@ -5,16 +5,16 @@
 # Las líneas con # son explicaciones (R no las ejecuta).
 # =========================================================================================
 
-# ---- 0. Leer la base de datos (la primera vez la descarga, 26 MB) ----
+# ---- 0. Leer los datos (la primera vez la descarga, 26 MB) ----
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 
 # ---- 1. Datos ----
-x <- base[["Alteration Grade"]]                         # la columna de la base
+x <- datos[["Alteration Grade"]]                         # la columna de los datos
 x <- factor(x, levels = 0:5, labels = c("fresca", "leve", "moderada", "extensa", "casi total", "total"))   # códigos 0-5 -> nombres
 x <- as.character(x)                         # como texto
 x <- x[!is.na(x) & x != ""]                  # quita los vacíos
@@ -25,12 +25,10 @@ conteo <- table(factor(x, levels = orden))   # cuenta cada categoría, en ese or
 categoria <- names(conteo)
 ni <- as.vector(conteo)                      # frecuencia absoluta
 hi <- round(ni / sum(ni) * 100, 2)           # frecuencia relativa (%)
-Ni <- cumsum(ni)                             # acumulada absoluta (solo ordinales)
-Hi <- round(cumsum(ni) / sum(ni) * 100, 2)   # acumulada relativa (%)
-TDF <- data.frame(categoria, ni, hi, Ni, Hi)
+TDF <- data.frame(categoria, ni, hi)         # ordinal: ni y hi, sin acumuladas
 TDF                                          # muestra la tabla
 categoria[which.max(ni)]                     # moda: la categoría con más casos
-categoria[which(Hi >= 50)[1]]                # mediana: donde Hi llega al 50 %
+orden[median(as.integer(factor(x, levels = orden)))]   # mediana: la categoría del medio, en su orden
 
 # ---- 3. Gráfico: barras + circular ----
 png("docs/img/r/cual_alteracion.png", width = 1600, height = 700, res = 130)   # abre la imagen

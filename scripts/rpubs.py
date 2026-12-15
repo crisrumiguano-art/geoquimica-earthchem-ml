@@ -25,7 +25,7 @@ CONTEXTO = "en las porciones de roca de EarthChem PetDB (1932-2025)"
 # archivo, nombre de la variable, tipo, script de R/graficos, etiqueta del eje, conclusión fija
 DOCUMENTOS = [
     ("01_ambiente_tectonico", "Ambiente tectónico agrupado", "nominal", "01", "Ambiente tectónico",
-     ("moderadamente perjudicial", "la base está cargada al fondo oceánico y deja poca corteza continental, donde está la minería")),
+     ("moderadamente perjudicial", "los datos están cargados al fondo oceánico y dejan poca corteza continental, donde está la minería")),
     ("02_tipo_de_roca", "Tipo de roca", "nominal", "02", "Tipo de roca",
      ("beneficioso", "el basalto, la roca más común de la corteza, queda descrito con muchos datos, aunque de las rocas félsicas casi no se puede concluir")),
     ("03_clase_SiO2", "Clase según SiO2", "ordinal", "03", "Clase según SiO2",
@@ -280,14 +280,14 @@ def rmd(nombre, variable, tipo, script, eje, conclusion):
          chunk("""# =========================
 # Cargar datos
 # =========================
-# La primera vez descarga la base limpia del repositorio del proyecto (26 MB)
+# La primera vez descarga los datos limpios del repositorio del proyecto (26 MB)
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)    # 159 760 porciones de roca y 75 variables"""),
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)    # 159 760 porciones de roca y 75 variables"""),
          "## 3. Selección de variable"]
     if cuali:
         p.append("Se toma la columna, se traducen las categorías al español y se quitan los vacíos (vacío = no medido).")
@@ -301,12 +301,9 @@ dim(base)    # 159 760 porciones de roca y 75 variables"""),
     sub = f"Distribución de frecuencias de {minus(variable) if cuali else variable} {CONTEXTO}"
     if cuali:
         calculo = bloque(secs, "Tabla de frecuencias").replace("* 100, 2)           # frecuencia relativa (%)", "* 100, 4)           # frecuencia relativa (%), 4 decimales")
-        if tipo == "ordinal":
-            total = (AJ_CUALI + 'TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi), Ni = NA, Hi = NA))\n'
-                     'colnames(TDF_suma) <- c("' + eje + '", "ni", "hi(%)", "Ni", "Hi(%)")')
-        else:
-            total = (AJ_CUALI + 'TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))\n'
-                     'colnames(TDF_suma) <- c("' + eje + '", "ni", "hi(%)")')
+        # nominal y ordinal: ni, hi y TOTAL (en la ordinal no van Ni ni Hi)
+        total = (AJ_CUALI + 'TDF_suma <- rbind(TDF, data.frame(categoria = "TOTAL", ni = sum(ni), hi = sum(hi)))\n'
+                 'colnames(TDF_suma) <- c("' + eje + '", "ni", "hi(%)")')
         p.append(chunk("# =========================\n# TABLA DE FRECUENCIAS\n# =========================\n"
                        + calculo + "\n" + total + "\n\n" + gt("TDF_suma", 1, sub)))
     else:
@@ -327,7 +324,7 @@ dim(base)    # 159 760 porciones de roca y 75 variables"""),
     p.append("## 6. Indicadores estadísticos")
     sub = f"Indicadores estadísticos de {minus(variable) if cuali else variable} {CONTEXTO}"
     if cuali:
-        mediana = ('Me <- categoria[which(Hi >= 50)[1]]    # mediana: primera categoría donde Hi llega al 50 %'
+        mediana = ('Me <- orden[median(as.integer(factor(x, levels = orden)))]   # mediana: la categoría del medio'
                    if tipo == "ordinal" else 'Me <- "-"                               # nominal: sin orden, no hay mediana')
         p.append("En una variable cualitativa solo tiene sentido la moda" +
                  (" y, por ser ordinal, la mediana." if tipo == "ordinal" else ".") + " El resto queda con «-».")
@@ -386,23 +383,30 @@ tabla_indicadores <- data.frame(
                   "                          Error_porcentual = round(error, 2))\n\n"
                 + gt("tabla_error", 3, f"Error de agrupación de {variable} {CONTEXTO}")))
             cierre += "\nres$err <- error[1]"
-    p.append(chunk("f <- function(v, d = 2) format(round(v, d), big.mark = if (abs(v) >= 10000) \" \" else \"\", decimal.mark = \",\")\n" + cierre,
+    p.append(chunk("f <- function(v, d = 2) format(round(v, d), big.mark = \".\", decimal.mark = \",\")\n" + cierre,
                    ", include = FALSE"))
 
     veredicto, porque = conclusion
+    formato = ('f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   '
+               '# número a texto: 36.014 / 68,98\n')
+    comun = ('i_mas <- which.max(ni)                                  # posición de la moda (la más frecuente)\n'
+             'i_menos <- which.min(ni)                                # posición de la menos frecuente\n')
     if cuali:
-        calc = ('i_mas <- which.max(ni); i_menos <- which.min(ni)\n'
-                'faltantes <- nrow(base) - sum(ni)                       # filas de la base sin este dato\n'
+        calc = (formato + comun +
+                'faltantes <- nrow(datos) - sum(ni)                      # filas sin este dato\n'
                 'frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")\n'
-                'conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"   # peso de la moda')
+                '# Grado de concentración: peso de la categoría modal\n'
+                'conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"')
     else:
         rango = ('paste0(" (", round(10^Li), " a ", round(10^Ls), " ppm)")' if "Cr" in variable else '""')
-        calc = ('i_mas <- which.max(ni); i_menos <- which.min(ni)\n'
-                'faltantes <- nrow(base) - n                             # filas de la base sin este dato\n'
+        calc = (formato + comun +
+                'faltantes <- nrow(datos) - n                            # filas sin este dato\n'
                 'frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")\n'
-                f'etq <- paste0("[", Li, " - ", Ls, "[", {rango})')
-    p.append(chunk(calc, ", include = FALSE"))
+                f'etq <- paste0("[", Li, " - ", Ls, "[", {rango})              # texto de cada intervalo')
     p.append("## 7. Conclusión")
+    resumen = ('c(categorias = length(ni), modal_pct = round(max(hi), 2), faltantes = faltantes)' if cuali else
+               'c(datos = n, intervalos = k, modal_pct = round(max(hi), 2), faltantes = faltantes)')
+    p.append(chunk("# =========================\n# DATOS PARA LA CONCLUSIÓN\n# =========================\n" + calc + "\n\n" + resumen))
     if cuali:
         texto = (f"**{variable}** presenta `r length(ni)` categorías y `r f(sum(ni), 0)` datos, `r frase_falt`. Su valor más frecuente es "
                  "**`r categoria[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos "
@@ -433,6 +437,26 @@ def main():
     finally:
         script.unlink()
     print(f"{len(solo)} documentos -> {HTML}")
+    conclusiones_web()
+
+
+def conclusiones_web():
+    """Copia la sección «7. Conclusión» de cada HTML a docs/data/conclusiones_rpubs.json: la web muestra el mismo texto."""
+    import json
+    salida = {}
+    for nombre, *_ in DOCUMENTOS:
+        html = (HTML / f"{nombre}.html").read_text(encoding="utf-8")
+        i = html.find('<div id="conclusión"')
+        if i < 0:
+            raise SystemExit(f"{nombre}: no encuentro la sección 7. Conclusión")
+        fin = min(x for x in (html.find("<script", i), html.find('<div id="', i + 10)) if x > 0)
+        texto = re.sub(r"<pre.*?</pre>", "", html[i:fin], flags=re.S)                     # sin el código ni su salida
+        salida[nombre] = "".join(re.findall(r"<p>.*?</p>", texto, re.S)).replace("\n", " ")
+        if not salida[nombre]:
+            raise SystemExit(f"{nombre}: la conclusión quedó vacía")
+    destino = RAIZ / "docs/data/conclusiones_rpubs.json"
+    destino.write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("conclusiones ->", destino)
 
 
 if __name__ == "__main__":

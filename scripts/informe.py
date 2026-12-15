@@ -7,6 +7,7 @@ Uso: python scripts/informe.py          (sin -I: importa TIPOS de datos_dashboar
 La conversión a PDF y la actualización del índice usan Microsoft Word por COM (PowerShell); si Word no
 está, queda solo el .docx.
 """
+import re
 import json
 import subprocess
 from pathlib import Path
@@ -242,7 +243,7 @@ def guia_equipo(I, df):
         ["TDF", "tabla de distribución de frecuencias: cuántos datos caen en cada clase o intervalo"],
         ["Li, Ls, MC", "límite inferior y superior del intervalo, y su marca de clase (el punto medio)"],
         ["ni, hi", "frecuencia absoluta (cuántos datos) y relativa (qué porcentaje)"],
-        ["Ni, Hi ↑ / ↓", "frecuencias acumuladas ascendentes y descendentes; con ellas se dibuja la ojiva"],
+        ["Ni, Hi ↑ / ↓", "frecuencias acumuladas ascendentes y descendentes, solo en las cuantitativas (las nominales y ordinales llevan ni y hi); con ellas se dibuja la ojiva"],
         ["Sturges", "regla para el número de intervalos: k = 1 + 3,3 log n"],
         ["IQR (rango intercuartílico)", "Q3 − Q1; un dato es atípico si cae fuera de Q1 − 1,5·IQR o de Q3 + 1,5·IQR"],
         ["Clase abierta", "intervalo sin uno de sus límites («< 36» o «≥ 66») que agrupa los valores extremos"],
@@ -379,8 +380,8 @@ def parte_base(I, df):
 def parte_descriptiva(I, df):
     I.h("Parte II. Estadística descriptiva", 1)
     I.p("La estadística se calcula en R, como exige la asignatura, siguiendo la estructura de las plantillas del curso: "
-        "tablas de distribución de frecuencias (TDF) con límites, marca de clase, frecuencias absolutas y relativas y sus "
-        "acumuladas ascendentes y descendentes; histograma con polígono de frecuencias, ojiva y diagrama de caja; e "
+        "tablas de distribución de frecuencias (TDF) con frecuencias absolutas y relativas y, en las cuantitativas, "
+        "límites, marca de clase y acumuladas ascendentes y descendentes; histograma con polígono de frecuencias, ojiva y diagrama de caja; e "
         "indicadores de posición, dispersión y forma. Los resultados completos están en la página web.")
     I.h("8. Por qué no sirvió la agrupación por defecto", 2)
     I.p("Las plantillas calculan k por Sturges (k = 1 + 3,3 log n) y la amplitud como a = R / k. En esta base el recorrido "
@@ -511,25 +512,20 @@ def parte_unidades_2a4(I):
 
     I.h("Parte VI. Conclusiones", 1)
     I.h("17. Conclusiones del proyecto", 2)
-    I.p(("Objetivo general. ", "b"), "La composición geoquímica de las 159 760 porciones de roca de EarthChem PetDB se pudo "
-        "caracterizar estadísticamente, y sí depende del tipo de roca y del ambiente tectónico: separar por esas dos "
-        "variables convierte distribuciones con varios picos y valores extremos en distribuciones simples, que ajustan a "
-        "modelos de probabilidad, se relacionan con regresiones fuertes y permiten reconocer el ambiente de formación de una "
-        "roca a partir de su química.")
-    I.lista([
-        (("Describir. ", "b"), "La base está dominada por rocas del fondo oceánico (41,8 % de dorsal; 55,3 % de rocas "
-         "volcánicas máficas). El SiO2 tiene mediana 50,0 %, el MgO es asimétrico por las peridotitas y el cromo solo se "
-         "describe bien en log10. Los valores atípicos son otras rocas y no se eliminaron."),
-        (("Modelar. ", "b"), "Con la muestra aleatoria, los siete modelos de probabilidad pasan el chi-cuadrado al 95 % y los "
-         "siete intervalos de confianza contienen el valor del marco muestral. Las regresiones entre elementos de química "
-         "parecida son casi perfectas (La–Ce y Zr–Hf, r = 0,97) y la diferenciación magmática se ve en SiO2–MgO (r = −0,88)."),
-        (("Predecir. ", "b"), "Una red neuronal reconoce el ambiente tectónico de una roca volcánica en el 86,7 % de los casos "
-         "nuevos (kappa 0,80) y otra estima el níquel con R² = 0,835, por encima de los modelos clásicos."),
-        (("Limitaciones. ", "b"), "La base no es una muestra probabilística de la Tierra y tiene sesgo oceánico; casi no trae "
-         "TiO2; y reúne datos de miles de laboratorios y métodos. Las conclusiones valen para la población que representa "
-         "PetDB."),
-    ])
+    I.p("Por variable de la Unidad 1: lo más frecuente, lo menos frecuente y si eso resulta beneficioso o perjudicial "
+        "para el proyecto (la misma tabla de la página Conclusiones; el detalle está en la sección 7 de cada RPubs).")
+    I.tabla([["Variable", "Lo más frecuente", "Lo menos frecuente", "Beneficioso o perjudicial"]] + CONCLUSIONES_WEB(), [3.2, 3.6, 3.6, 5.6])
     I.salto()
+
+
+def CONCLUSIONES_WEB():
+    """Filas de la tabla de docs/conclusiones/index.html (una sola fuente para la web y el informe)."""
+    import html as h
+    texto = (RAIZ / "docs" / "conclusiones" / "index.html").read_text(encoding="utf-8")
+    cuerpo = texto[texto.index("<tbody>"):texto.index("</tbody>")]
+    limpiar = lambda c: h.unescape(re.sub(r"<[^>]+>", "", c)).strip()
+    return [[limpiar(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", fila, re.S)]
+            for fila in re.findall(r"<tr>(.*?)</tr>", cuerpo, re.S)]
 
 
 def parte_tecnica(I):
@@ -633,7 +629,7 @@ error_agrupacion(x, tdf_fin)                         # media y desviación agrup
     I.p("Cada script produce tres salidas: las gráficas en PNG (", ("docs/img/r/", "c"), "), las tablas en CSV para la web (",
         ("docs/data/tdf/", "c"), ") y un Excel con todas las tablas (", ("R/salidas/", "c"), "). Un problema encontrado: en "
         "R 4.6 para Windows, read.csv sobre el archivo .gz se cerraba con un error de segmentación; se resolvió abriéndolo "
-        "con gzfile y codificación UTF-8 explícita (función leer_base).")
+        "con gzfile y codificación UTF-8 explícita (función leer_datos).")
 
     I.h("23. La página web", 2)
     I.h("23.1 Estructura y tecnología", 3)

@@ -112,18 +112,20 @@
 
   <section class="cap" id="objetivos">
     <div class="cab rev"><span class="num">04</span><h2>Objetivos</h2></div>
-    <p class="general rev">Analizar estadísticamente la composición geoquímica de las rocas a nivel mundial para caracterizarla
-      según el tipo de roca y el ambiente tectónico.</p>
+    <h3 class="obj-tipo rev">General</h3>
+    <p class="general rev">Aplicar métodos estadísticos y machine learning para el análisis estadístico de la composición
+      geoquímica de rocas a nivel mundial, mediante herramientas computacionales.</p>
+    <h3 class="obj-tipo rev">Específicos</h3>
     <div class="especificos trio rev">
       <a class="esp" href="descriptiva/"><img src="img/nucleos.jpg" alt="Testigos de perforación de roca ordenados en cajas" loading="lazy">
-        <div class="u">UNIDAD 1</div><h3>Describir</h3><p>Describir la distribución de los elementos mayores, traza y tierras raras
-        con tablas de frecuencia, gráficas e indicadores estadísticos.</p><span class="ir">Ver estadística descriptiva →</span></a>
+        <h3>Descripción estadística</h3><p>Conocer la distribución de la composición geoquímica de las rocas a nivel mundial
+        mediante sus principales características y medidas estadísticas descriptivas.</p><span class="ir">Ver estadística descriptiva →</span></a>
+      <a class="esp" href="regresion/"><img src="img/andes.jpg" alt="Estratovolcán nevado de los Andes al amanecer" loading="lazy">
+        <h3>Análisis de relaciones entre variables</h3><p>Deducir relaciones entre las variables geoquímicas de las rocas a nivel
+        mundial con el fin de realizar estimaciones.</p><span class="ir">Ver regresión →</span></a>
       <a class="esp" href="inferencial/"><img src="img/hero.jpg" alt="Lámina delgada de basalto vista al microscopio con luz polarizada" loading="lazy">
-        <div class="u">UNIDADES 2 Y 3</div><h3>Modelar</h3><p>Ajustar modelos de probabilidad e intervalos de confianza a las
-        variables químicas y medir la relación entre elementos mediante regresión.</p><span class="ir">Ver inferencial y regresión →</span></a>
-      <a class="esp" href="ml/"><img src="img/andes.jpg" alt="Estratovolcán nevado de los Andes al amanecer" loading="lazy">
-        <div class="u">UNIDAD 4</div><h3>Predecir</h3><p>Predecir el ambiente tectónico de una roca a partir de su composición
-        química con una red neuronal.</p><span class="ir">Ver machine learning →</span></a>
+        <h3>Aplicación de modelos de probabilidad</h3><p>Emplear un modelo de probabilidad para establecer conclusiones sobre la
+        composición geoquímica de las rocas a nivel mundial a partir de los resultados obtenidos en la muestra.</p><span class="ir">Ver estadística inferencial →</span></a>
     </div>
   </section>
 
@@ -147,7 +149,7 @@
     <h3 class="tec-grupo rev">Estadística en R</h3>
     <div class="tecs rev"><div class="tec"><span class="logo"><img src="img/logos/r.svg" alt="" width="26" height="26"></span><div><b>R 4.6</b><p>Toda la estadística: tablas de frecuencia, modelos de probabilidad, regresiones.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/rstudioide.svg" alt="" width="26" height="26"></span><div><b>RStudio y R Markdown</b><p>Documentos con código y resultados (RPubs): rmarkdown, knitr, e1071, MASS, openxlsx.</p></div></div></div>
     <h3 class="tec-grupo rev">Python y machine learning</h3>
-    <div class="tecs rev"><div class="tec"><span class="logo"><img src="img/logos/python.svg" alt="" width="26" height="26"></span><div><b>Python 3.13</b><p>Limpieza de la base, mapa, informes y la web.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/pandas.svg" alt="" width="26" height="26"></span><div><b>pandas</b><p>Leer, limpiar y unir los 159.760 análisis.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/numpy.svg" alt="" width="26" height="26"></span><div><b>NumPy</b><p>Cálculo numérico.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/scikitlearn.svg" alt="" width="26" height="26"></span><div><b>scikit-learn</b><p>División de datos, normalización, métricas y modelos de comparación.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/tensorflow.svg" alt="" width="26" height="26"></span><div><b>TensorFlow</b><p>Entrenamiento de las redes neuronales.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/keras.svg" alt="" width="26" height="26"></span><div><b>Keras</b><p>Arquitectura de las redes: capas densas, dropout, softmax.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/optuna.svg" alt="" width="26" height="26"></span><div><b>Optuna</b><p>Búsqueda automática de hiperparámetros.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/jupyter.svg" alt="" width="26" height="26"></span><div><b>Jupyter</b><p>Notebooks de la Unidad 4.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/googlecolab.svg" alt="" width="26" height="26"></span><div><b>Google Colab</b><p>Ejecutar los notebooks en el navegador, sin instalar nada.</p></div></div></div>
+    <div class="tecs rev"><div class="tec"><span class="logo"><img src="img/logos/python.svg" alt="" width="26" height="26"></span><div><b>Python 3.13</b><p>Limpieza de la base, mapa, informes y la web.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/pandas.svg" alt="" width="26" height="26"></span><div><b>pandas</b><p>Leer, limpiar y unir los datos de las 159.760 porciones de roca.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/numpy.svg" alt="" width="26" height="26"></span><div><b>NumPy</b><p>Cálculo numérico.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/scikitlearn.svg" alt="" width="26" height="26"></span><div><b>scikit-learn</b><p>División de datos, normalización, métricas y modelos de comparación.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/tensorflow.svg" alt="" width="26" height="26"></span><div><b>TensorFlow</b><p>Entrenamiento de las redes neuronales.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/keras.svg" alt="" width="26" height="26"></span><div><b>Keras</b><p>Arquitectura de las redes: capas densas, dropout, softmax.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/optuna.svg" alt="" width="26" height="26"></span><div><b>Optuna</b><p>Búsqueda automática de hiperparámetros.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/jupyter.svg" alt="" width="26" height="26"></span><div><b>Jupyter</b><p>Notebooks de la Unidad 4.</p></div></div><div class="tec"><span class="logo"><img src="img/logos/googlecolab.svg" alt="" width="26" height="26"></span><div><b>Google Colab</b><p>Ejecutar los notebooks en el navegador, sin instalar nada.</p></div></div></div>
     <h3 class="tec-grupo rev">Mapas</h3>
     <div class="tecs rev"><div class="tec"><span class="logo"><img src="img/logos/qgis.svg" alt="" width="26" height="26"></span><div><b>QGIS 3.44</b><p>Mapa de ubicación con cuadrícula, escala y membrete (PyQGIS).</p></div></div><div class="tec"><span class="logo"><img src="img/logos/gdal.svg" alt="" width="26" height="26"></span><div><b>GDAL</b><p>Conversión de capas a shapefile.</p></div></div></div>
     <h3 class="tec-grupo rev">Web y publicación</h3>

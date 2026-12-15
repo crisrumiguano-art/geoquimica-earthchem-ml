@@ -86,7 +86,7 @@ def mapa(muestras, paises, graticula, contorno):
         x, y = gpd.GeoSeries.from_xy([lon], [-90], crs=4326).to_crs(ROBINSON).iloc[0].coords[0]
         ax.text(x, y - 5e5, f"{abs(lon)}°{'E' if lon > 0 else 'O' if lon < 0 else ''}", ha="center", va="top", fontsize=8, color="#52514e")
 
-    leg = ax.legend(title="Ambiente tectónico (n.º de análisis)", loc="lower left", bbox_to_anchor=(0.0, 0.02),
+    leg = ax.legend(title="Ambiente tectónico (n.º de porciones de roca)", loc="lower left", bbox_to_anchor=(0.0, 0.02),
                     markerscale=7, fontsize=9, title_fontsize=9.5, frameon=True, framealpha=0.95, edgecolor="#c3c2b7")
     leg._legend_box.align = "left"
     for h in leg.legend_handles:
@@ -96,7 +96,7 @@ def mapa(muestras, paises, graticula, contorno):
     ax.annotate("N", xy=(0.965, 0.95), xytext=(0.965, 0.86), xycoords="axes fraction", ha="center", va="center",
                 fontsize=12, fontweight="bold", arrowprops=dict(facecolor="#0b0b0b", width=4, headwidth=11, headlength=10))
     ax.set_title("Mapa de ubicación de las muestras de roca total — EarthChem PetDB", fontsize=15, fontweight="bold", pad=22)
-    ax.text(0.5, 1.012, f"{len(m):,} análisis con coordenadas ({sin} sin ambiente tectónico no se dibujan) · "
+    ax.text(0.5, 1.012, f"{len(m):,} porciones de roca con coordenadas ({sin} sin ambiente tectónico no se dibujan) · "
             "Proyección Robinson (ESRI:54030) · Datum WGS84".replace(",", "."),
             transform=ax.transAxes, ha="center", fontsize=9.5, color="#52514e")
     ax.text(0.5, -0.07, "Fuente: EarthChem PetDB / Astromaterials Data Synthesis (descarga 13/10/2026, CC BY 4.0); "

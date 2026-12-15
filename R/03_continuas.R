@@ -11,7 +11,7 @@
 # Explicación completa: R/analisis_agrupacion_outliers.md
 
 source("R/funciones.R")   # carga las funciones del proyecto
-base <- leer_base()       # lee la base completa
+datos <- leer_datos()       # lee los datos
 
 ESTRATO <- "igneous:volcanic:mafic"   # grupo homogéneo: basaltos y afines
 
@@ -27,9 +27,9 @@ libro <- createWorkbook()   # Excel vacío
 n_graf <- 15                # número de la próxima gráfica (cualitativas 1-8, discretas 9-14)
 
 for (v in VARIABLES) {                       # repite para cada variable
-  tiene <- !is.na(base[[v$col]])             # TRUE = la fila tiene dato
-  x <- base[[v$col]][tiene]                  # valores de la variable
-  tipo <- base[["Sample Type"]][tiene]       # tipo de roca de cada valor
+  tiene <- !is.na(datos[[v$col]])             # TRUE = la fila tiene dato
+  x <- datos[[v$col]][tiene]                  # valores de la variable
+  tipo <- datos[["Sample Type"]][tiene]       # tipo de roca de cada valor
   esc <- if (v$log) log10(x) else x                     # escala de análisis (log10: 10, 100, 1000 -> 1, 2, 3)
   unidad <- if (v$log) paste("log10", v$unidad) else v$unidad
   nombre <- if (v$log) paste("log10", v$nombre) else v$nombre

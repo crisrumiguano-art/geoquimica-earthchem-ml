@@ -32,10 +32,11 @@ LOGO_MINAS = GIS / "MINAS.png"
 WGS84 = QgsCoordinateReferenceSystem("EPSG:4326")  # capas (shapefiles) en grados
 # El mapa se dibuja en metros: equidistante cilíndrica (Plate Carrée) sobre WGS84. x = a·λ, y = a·φ, así que 1° mide
 # lo mismo en todo el mapa (111,32 km) y la escala numérica, la barra en km y la cuadrícula coinciden. La cuadrícula
-# y sus rótulos van en metros, en el mismo sistema del mapa, como la plantilla UTM del docente.
+# va en grados (cada 30°, pedido del docente 14/12/2026): en esta proyección es una malla de rectas equidistantes.
 # En grados (EPSG:4326) QGIS medía la escala con el grado de latitud (110,6 km) y la barra no cuadraba con la grilla.
 PLATE = QgsCoordinateReferenceSystem("EPSG:4087")
-PASO = 2_500_000  # cuadrícula cada 2 500 km
+GRADO = 111_319.490793  # metros por grado en EPSG:4087 (radio ecuatorial WGS84 · π/180)
+PASO = 30 * GRADO  # cuadrícula cada 30°, rotulada en grados (pedido del docente 14/12/2026)
 MUNDO = QgsRectangle(-20_037_508.34, -10_018_754.17, 20_037_508.34, 10_018_754.17)  # ±180°, ±90° en metros
 GRUPOS = [("dorsal y corteza oceanica", "Dorsal y corteza oceánica", "#2a78d6"),
           ("intraplaca y rift", "Intraplaca y rift", "#1baf7a"),
@@ -129,9 +130,11 @@ class Lamina:
         return self.ubicar(r, x, y, w, h)
 
     def cuadricula(self, mapa):
-        """Cuadrícula cada 2 500 km con las coordenadas en metros en el borde y marco cebra, como la plantilla del docente."""
+        """Cuadrícula cada 30° con las coordenadas en grados en el borde y marco cebra (el docente pidió grados, 14/12/2026).
+        Se dibuja en WGS84 sobre el mapa en EPSG:4087: en esa proyección meridianos y paralelos son rectas equidistantes,
+        y la escala y la barra en km siguen siendo exactas."""
         g = QgsLayoutItemMapGrid("Cuadrícula", mapa)
-        g.setCrs(PLATE)  # mismo SRC que el mapa: rótulos en metros, como la escala
+        g.setCrs(PLATE)  # mismo SRC del mapa (con WGS84 QGIS repetía los rótulos dentro del mapa)
         g.setIntervalX(PASO)
         g.setIntervalY(PASO)
         g.setLineSymbol(QgsLineSymbol.createSimple({"line_color": "#9a9990", "line_width": str(0.15 * self.f)}))
@@ -140,9 +143,11 @@ class Lamina:
         g.setAnnotationEnabled(True)
         g.setAnnotationFormat(QgsLayoutItemMapGrid.CustomFormat)
         g.setAnnotationExpression(
-            # Sin rótulo en las líneas pegadas al borde (±20 000 000 en x, ±10 000 000 en y): caerían en las esquinas.
-            "CASE WHEN abs(@grid_number) >= if(@grid_axis = 'x', 20000000, 10000000) THEN '' "
-            "ELSE format_number(@grid_number, 0, 'es') END")
+            # Sin rótulo en las líneas del borde (±180° en x, ±90° en y): caerían en las esquinas. O = oeste.
+            "with_variable('g', round(@grid_number / 111319.490793), "
+            "CASE WHEN abs(@g) >= if(@grid_axis = 'x', 180, 90) THEN '' "
+            "ELSE concat(abs(@g), '°', CASE WHEN @g = 0 THEN '' "
+            "WHEN @grid_axis = 'x' THEN if(@g < 0, ' O', ' E') ELSE if(@g < 0, ' S', ' N') END) END)")
         g.setAnnotationTextFormat(self.texto(7))
         g.setAnnotationFrameDistance(1 * self.f)
         for lado in (QgsLayoutItemMapGrid.Left, QgsLayoutItemMapGrid.Right, QgsLayoutItemMapGrid.Top,
@@ -173,7 +178,7 @@ class Lamina:
         self.caja(9, y0, 88, alto)
         self.etiqueta("LEYENDA", 9, y0 + 1.5, 88, 6, 11, True)
         leyenda = QgsLayoutItemLegend(self.layout)
-        leyenda.setTitle("Ambiente tectónico (n.º de análisis)")
+        leyenda.setTitle("Ambiente tectónico (n.º de porciones de roca)")
         leyenda.setLinkedMap(mapa)
         leyenda.setAutoUpdateModel(False)
         raiz = leyenda.model().rootGroup()
@@ -217,8 +222,8 @@ class Lamina:
 
         # Membrete, con las filas de la plantilla del docente
         x, w = 173, 115
-        filas = [(14, ""), (5, "PROYECCIÓN EQUIDISTANTE CILÍNDRICA (PLATE CARRÉE) · COORDENADAS EN METROS"),
-                 (5, "DATUM: WGS84  ·  SRC: EPSG:4087  ·  CUADRÍCULA CADA 2 500 000 m"),
+        filas = [(14, ""), (5, "PROYECCIÓN EQUIDISTANTE CILÍNDRICA (PLATE CARRÉE) · COORDENADAS EN GRADOS"),
+                 (5, "DATUM: WGS84  ·  SRC: EPSG:4087  ·  CUADRÍCULA CADA 30°"),
                  (6, "MAPA DE UBICACIÓN DE LAS MUESTRAS DE ROCA TOTAL — EARTHCHEM PETDB"),
                  (8, f"Elaborado por: {AUTORES}"),
                  (5, ""), (4, "")]

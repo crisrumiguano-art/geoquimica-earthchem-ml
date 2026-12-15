@@ -5,17 +5,17 @@
 # Las líneas con # son explicaciones (R no las ejecuta).
 # =========================================================================================
 
-# ---- 0. Leer la base de datos (la primera vez la descarga, 26 MB) ----
+# ---- 0. Leer los datos (la primera vez la descarga, 26 MB) ----
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
 dir.create("docs/img/r", recursive = TRUE, showWarnings = FALSE)   # carpeta donde se guarda el gráfico
 
 # ---- 1. Datos ----
-x <- base[["SiO2 (wt%)"]]
-tipo <- base[["Sample Type"]]                        # tipo de roca de cada fila
+x <- datos[["SiO2 (wt%)"]]
+tipo <- datos[["Sample Type"]]                        # tipo de roca de cada fila
 tiene <- !is.na(x)                                     # filas con dato
 x <- x[tiene]
 tipo <- tipo[tiene]
@@ -57,7 +57,7 @@ TDF                                                    # la tabla
 c(abajo = abajo, arriba = arriba)                      # datos en las clases abiertas (no se borra ninguno)
 
 # ---- 5. TDF "por defecto" (como la plantilla): Sturges sobre TODO el rango, en la escala original ----
-x0 <- base[["SiO2 (wt%)"]]
+x0 <- datos[["SiO2 (wt%)"]]
 x0 <- x0[!is.na(x0)]
 k0 <- round(1 + 3.3 * log10(length(x0)))
 a0 <- (max(x0) - min(x0)) / k0                         # amplitud sin redondear

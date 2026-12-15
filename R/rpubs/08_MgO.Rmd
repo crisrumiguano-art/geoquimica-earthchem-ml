@@ -32,21 +32,21 @@ library(e1071)    # asimetría y curtosis
 # =========================
 # Cargar datos
 # =========================
-# La primera vez descarga la base limpia del repositorio del proyecto (26 MB)
+# La primera vez descarga los datos limpios del repositorio del proyecto (26 MB)
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)    # 159 760 porciones de roca y 75 variables
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)    # 159 760 porciones de roca y 75 variables
 ```
 
 ## 3. Selección de variable
 Se toma la columna y se quitan los vacíos (vacío = no medido, nunca cero).
 ```{r}
-x <- base[["MgO (wt%)"]]
-tipo <- base[["Sample Type"]]                        # tipo de roca de cada fila
+x <- datos[["MgO (wt%)"]]
+tipo <- datos[["Sample Type"]]                        # tipo de roca de cada fila
 tiene <- !is.na(x)                                     # filas con dato
 x <- x[tiene]
 tipo <- tipo[tiene]
@@ -292,20 +292,27 @@ tabla_error %>%
 ```
 
 ```{r, include = FALSE}
-f <- function(v, d = 2) format(round(v, d), big.mark = if (abs(v) >= 10000) " " else "", decimal.mark = ",")
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")
 res <- list(n = n, mediana = median(x), cv = sd(x) / mean(x) * 100, asim = skewness(x),
             atipicos = atipicos, moda = Mo)
 res$err <- error[1]
 ```
 
-```{r, include = FALSE}
-i_mas <- which.max(ni); i_menos <- which.min(ni)
-faltantes <- nrow(base) - n                             # filas de la base sin este dato
+## 7. Conclusión
+```{r}
+# =========================
+# DATOS PARA LA CONCLUSIÓN
+# =========================
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 36.014 / 68,98
+i_mas <- which.max(ni)                                  # posición de la moda (la más frecuente)
+i_menos <- which.min(ni)                                # posición de la menos frecuente
+faltantes <- nrow(datos) - n                            # filas sin este dato
 frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
-etq <- paste0("[", Li, " - ", Ls, "[", "")
+etq <- paste0("[", Li, " - ", Ls, "[", "")              # texto de cada intervalo
+
+c(datos = n, intervalos = k, modal_pct = round(max(hi), 2), faltantes = faltantes)
 ```
 
-## 7. Conclusión
 **MgO** presenta `r f(n, 0)` datos agrupados en `r k` intervalos, `r frase_falt`. El intervalo más frecuente es **`r etq[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos frecuente es **`r etq[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos], 4)` %).
 
 Por todo lo anterior, el comportamiento de la variable resulta **moderadamente perjudicial** para el proyecto, porque las peridotitas forman un segundo grupo que sube la media; conviene analizarlas aparte.

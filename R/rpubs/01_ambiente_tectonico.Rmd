@@ -31,20 +31,20 @@ library(dplyr)    # el operador %>% para encadenar pasos
 # =========================
 # Cargar datos
 # =========================
-# La primera vez descarga la base limpia del repositorio del proyecto (26 MB)
+# La primera vez descarga los datos limpios del repositorio del proyecto (26 MB)
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
   dir.create("data", showWarnings = FALSE)
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz",
                 "data/earthchem_limpio.csv.gz", mode = "wb")
 }
-base <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
-dim(base)    # 159 760 porciones de roca y 75 variables
+datos <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+dim(datos)    # 159 760 porciones de roca y 75 variables
 ```
 
 ## 3. Selección de variable
 Se toma la columna, se traducen las categorías al español y se quitan los vacíos (vacío = no medido).
 ```{r}
-x <- base[["Tectonic Group"]]                         # la columna de la base
+x <- datos[["Tectonic Group"]]                         # la columna de los datos
 nombres <- c("dorsal y corteza oceanica" = "dorsal y corteza oceánica")   # nombres en español
 cambia <- x %in% names(nombres)
 x[cambia] <- nombres[x[cambia]]               # se reemplazan por el nombre en español
@@ -229,20 +229,28 @@ tabla_indicadores %>%
 ```
 
 ```{r, include = FALSE}
-f <- function(v, d = 2) format(round(v, d), big.mark = if (abs(v) >= 10000) " " else "", decimal.mark = ",")
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")
 res <- list(moda = Mo, hi_max = max(hi), n = sum(ni), k = length(ni))
 ```
 
-```{r, include = FALSE}
-i_mas <- which.max(ni); i_menos <- which.min(ni)
-faltantes <- nrow(base) - sum(ni)                       # filas de la base sin este dato
+## 7. Conclusión
+```{r}
+# =========================
+# DATOS PARA LA CONCLUSIÓN
+# =========================
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 36.014 / 68,98
+i_mas <- which.max(ni)                                  # posición de la moda (la más frecuente)
+i_menos <- which.min(ni)                                # posición de la menos frecuente
+faltantes <- nrow(datos) - sum(ni)                      # filas sin este dato
 frase_falt <- if (faltantes == 0) "sin datos faltantes" else paste0("con ", f(faltantes, 0), " datos faltantes")
-conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"   # peso de la moda
+# Grado de concentración: peso de la categoría modal
+conc <- if (max(hi) < 25) "débil" else if (max(hi) < 50) "moderada" else "fuerte"
+
+c(categorias = length(ni), modal_pct = round(max(hi), 2), faltantes = faltantes)
 ```
 
-## 7. Conclusión
 **Ambiente tectónico agrupado** presenta `r length(ni)` categorías y `r f(sum(ni), 0)` datos, `r frase_falt`. Su valor más frecuente es **`r categoria[i_mas]`**, con `r f(ni[i_mas], 0)` observaciones, el `r f(hi[i_mas])` % del total; el menos frecuente es **`r categoria[i_menos]`**, con `r f(ni[i_menos], 0)` (`r f(hi[i_menos])` %).
 
 Se trata de un conjunto cuyos valores se concentran de forma **`r conc`** sobre la categoría dominante.
 
-Por todo lo anterior, el comportamiento de la variable resulta **moderadamente perjudicial** para el proyecto, porque la base está cargada al fondo oceánico y deja poca corteza continental, donde está la minería.
+Por todo lo anterior, el comportamiento de la variable resulta **moderadamente perjudicial** para el proyecto, porque los datos están cargados al fondo oceánico y dejan poca corteza continental, donde está la minería.

@@ -9,7 +9,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro, Jhonattan Ligña" />
+<meta name="author" content="Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña" />
 
 
 <title>Regresión logística: ¿roca de arco volcánico?</title>
@@ -1573,7 +1573,7 @@ volcánico?</h1>
 <h3 class="subtitle">Unidad 3 · Regresión · Geoquímica de rocas con
 datos de EarthChem PetDB</h3>
 <h4 class="author">Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn
-Bustamante, Jessica Haro, Jhonattan Ligña</h4>
+Bustamante, Jessica Haro y Jhonattan Ligña</h4>
 <h4 class="date">Noviembre de 2026</h4>
 
 </div>
@@ -1594,8 +1594,8 @@ ningún valor que falte.</p>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">dir.create</span>(<span class="st">&quot;data&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">download.file</span>(<span class="st">&quot;https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz&quot;</span>, <span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">mode =</span> <span class="st">&quot;wb&quot;</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>}</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">dim</span>(base)</span></code></pre></div>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">gzfile</span>(<span class="st">&quot;data/earthchem_limpio.csv.gz&quot;</span>, <span class="at">encoding =</span> <span class="st">&quot;UTF-8&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">dim</span>(datos)</span></code></pre></div>
 <pre><code>## [1] 159760     75</code></pre>
 </div>
 <div id="asignación-de-variables" class="section level2">
@@ -1607,19 +1607,19 @@ no (dorsal o intraplaca, 0)? Variables explicativas: cinco óxidos
 mayores. Los magmas de arco se forman con agua de la placa que se hunde:
 tienen más Al2O3 y K2O y menos MgO que los de dorsal.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>oxidos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SiO2 (wt%)&quot;</span>, <span class="st">&quot;Al2O3 (wt%)&quot;</span>, <span class="st">&quot;MgO (wt%)&quot;</span>, <span class="st">&quot;Na2O (wt%)&quot;</span>, <span class="st">&quot;K2O (wt%)&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>volcanica <span class="ot">&lt;-</span> <span class="fu">grepl</span>(<span class="st">&quot;^igneous:volcanic&quot;</span>, base[[<span class="st">&quot;Sample Type&quot;</span>]])</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(base[volcanica, <span class="fu">c</span>(oxidos, <span class="st">&quot;Tectonic Group&quot;</span>)])</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>datos <span class="ot">&lt;-</span> datos[datos[[<span class="st">&quot;Tectonic Group&quot;</span>]] <span class="sc">!=</span> <span class="st">&quot;mixto&quot;</span>, ]</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">colnames</span>(datos) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SiO2&quot;</span>, <span class="st">&quot;Al2O3&quot;</span>, <span class="st">&quot;MgO&quot;</span>, <span class="st">&quot;Na2O&quot;</span>, <span class="st">&quot;K2O&quot;</span>, <span class="st">&quot;grupo&quot;</span>)</span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>datos<span class="sc">$</span>arco <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(datos<span class="sc">$</span>grupo <span class="sc">==</span> <span class="st">&quot;margen convergente&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>)   <span class="co"># 1 = margen convergente</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">table</span>(datos<span class="sc">$</span>arco)</span></code></pre></div>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>volcanica <span class="ot">&lt;-</span> <span class="fu">grepl</span>(<span class="st">&quot;^igneous:volcanic&quot;</span>, datos[[<span class="st">&quot;Sample Type&quot;</span>]])</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>tabla <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(datos[volcanica, <span class="fu">c</span>(oxidos, <span class="st">&quot;Tectonic Group&quot;</span>)])</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>tabla <span class="ot">&lt;-</span> tabla[tabla[[<span class="st">&quot;Tectonic Group&quot;</span>]] <span class="sc">!=</span> <span class="st">&quot;mixto&quot;</span>, ]</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">colnames</span>(tabla) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SiO2&quot;</span>, <span class="st">&quot;Al2O3&quot;</span>, <span class="st">&quot;MgO&quot;</span>, <span class="st">&quot;Na2O&quot;</span>, <span class="st">&quot;K2O&quot;</span>, <span class="st">&quot;grupo&quot;</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>tabla<span class="sc">$</span>arco <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(tabla<span class="sc">$</span>grupo <span class="sc">==</span> <span class="st">&quot;margen convergente&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>)   <span class="co"># 1 = margen convergente</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">table</span>(tabla<span class="sc">$</span>arco)</span></code></pre></div>
 <pre><code>## 
 ##     0     1 
 ## 24915 11239</code></pre>
 </div>
 <div id="tabla-de-valores" class="section level2">
 <h2>3. Tabla de valores</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(datos[, <span class="fu">c</span>(<span class="st">&quot;SiO2&quot;</span>, <span class="st">&quot;Al2O3&quot;</span>, <span class="st">&quot;MgO&quot;</span>, <span class="st">&quot;Na2O&quot;</span>, <span class="st">&quot;K2O&quot;</span>, <span class="st">&quot;arco&quot;</span>)], <span class="dv">10</span>), <span class="at">caption =</span> <span class="st">&quot;Tabla N° 1: primeras 10 filas&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(tabla[, <span class="fu">c</span>(<span class="st">&quot;SiO2&quot;</span>, <span class="st">&quot;Al2O3&quot;</span>, <span class="st">&quot;MgO&quot;</span>, <span class="st">&quot;Na2O&quot;</span>, <span class="st">&quot;K2O&quot;</span>, <span class="st">&quot;arco&quot;</span>)], <span class="dv">10</span>), <span class="at">caption =</span> <span class="st">&quot;Tabla N° 1: primeras 10 filas&quot;</span>)</span></code></pre></div>
 <table>
 <caption>Tabla N° 1: primeras 10 filas</caption>
 <thead>
@@ -1726,7 +1726,7 @@ tienen más Al2O3 y K2O y menos MgO que los de dorsal.</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">aggregate</span>(<span class="fu">cbind</span>(SiO2, Al2O3, MgO, Na2O, K2O) <span class="sc">~</span> arco, <span class="at">data =</span> datos, <span class="at">FUN =</span> mean), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">aggregate</span>(<span class="fu">cbind</span>(SiO2, Al2O3, MgO, Na2O, K2O) <span class="sc">~</span> arco, <span class="at">data =</span> tabla, <span class="at">FUN =</span> mean), <span class="at">digits =</span> <span class="dv">2</span>,</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;Tabla N° 2: media de cada óxido en arco (1) y no arco (0)&quot;</span>)</span></code></pre></div>
 <table>
 <caption>Tabla N° 2: media de cada óxido en arco (1) y no arco
@@ -1766,9 +1766,9 @@ tienen más Al2O3 y K2O y menos MgO que los de dorsal.</p>
 <p>El 80 % de las filas se usa para ajustar el modelo y el 20 % restante
 para probarlo con datos que no vio.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>entrena <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(datos), <span class="fu">round</span>(<span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">nrow</span>(datos)))</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>d_ent <span class="ot">&lt;-</span> datos[entrena, ]</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>d_prueba <span class="ot">&lt;-</span> datos[<span class="sc">-</span>entrena, ]</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>entrena <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(tabla), <span class="fu">round</span>(<span class="fl">0.8</span> <span class="sc">*</span> <span class="fu">nrow</span>(tabla)))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>d_ent <span class="ot">&lt;-</span> tabla[entrena, ]</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>d_prueba <span class="ot">&lt;-</span> tabla[<span class="sc">-</span>entrena, ]</span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">c</span>(<span class="at">entrenamiento =</span> <span class="fu">nrow</span>(d_ent), <span class="at">prueba =</span> <span class="fu">nrow</span>(d_prueba))</span></code></pre></div>
 <pre><code>## entrenamiento        prueba 
 ##         28923          7231</code></pre>

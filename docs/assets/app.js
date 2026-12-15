@@ -2,7 +2,10 @@
 // lectura de CSV (tablas que exporta R) y estilo de los gráficos Plotly.
 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt = (n, dec = 2) => Number(n).toLocaleString("es", { maximumFractionDigits: dec });
+// Números en español, coma decimal. En las tablas: ni con punto de miles siempre (9.389, no 9389; los años no, 1935)
+// y hi con todos sus decimales (16,4630).
+const fmt = (n, dec = 2, col = "") => Number(n).toLocaleString("es", { maximumFractionDigits: dec,
+  minimumFractionDigits: col === "hi" ? dec : 0, useGrouping: col === "ni" ? "always" : "auto" });
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // Menú y pie de página: se arman aquí, en un solo lugar, para todas las páginas. Para agregar, quitar o renombrar una
@@ -124,13 +127,13 @@ function cierra100(filas, columnas) {
 
 function tabla(contenedor, filas, columnas) {
   filas = cierra100(filas, columnas);
-  const valor = (v, dec) => {
+  const valor = (v, dec, k) => {
     if (v === undefined || v === "NA" || v === "Inf" || v === "-Inf" || v === "") return "—";
-    return dec === undefined || isNaN(+v) ? esc(v) : fmt(+v, dec);
+    return dec === undefined || isNaN(+v) ? esc(v) : fmt(+v, dec, k);
   };
   contenedor.innerHTML = `<table><thead><tr>${columnas.map(([, t, d]) => `<th${d !== undefined ? ' class="n"' : ""}>${t}</th>`).join("")}</tr></thead>
     <tbody>${filas.map(f => `<tr${f.total ? ' class="total"' : f.MC === "NA" ? ' class="abierta"' : ""}>${columnas.map(([k, , d]) =>
-      `<td${d !== undefined ? ' class="n"' : ""}>${f.total && f[k] === undefined ? "" : valor(f[k], d)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      `<td${d !== undefined ? ' class="n"' : ""}>${f.total && f[k] === undefined ? "" : valor(f[k], d, k)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
 // Estilo común de Plotly
