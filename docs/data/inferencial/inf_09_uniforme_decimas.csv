@@ -1,0 +1,2 @@
+"documento","variable","tipo","modelo","parametros","n","chi2","umbral","pearson","ic","real"
+"inf_09_uniforme_decimas","X = dígito de las décimas del SiO2","discreta","uniforme","a = 0; b = 9",373,8.31367292225201,16.9189776046204,NA,"[4.05 ; 4.63]",4.42

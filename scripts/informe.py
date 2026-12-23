@@ -194,7 +194,7 @@ def guia_equipo(I, df):
          "de las variables cualitativas, discretas y continuas; tratamiento de outliers; gráficos interactivos."),
         (("Datos: ", "b"), "de dónde salieron los datos, cómo se prepararon y todas las descargas."),
         (("Equipo: ", "b"), "integrantes y docente."),
-        (("Inferencial (Unidad 2): ", "b"), "siete modelos de probabilidad con chi-cuadrado, probabilidades e intervalos de confianza."),
+        (("Inferencial (Unidad 2): ", "b"), "nueve modelos de probabilidad con chi-cuadrado, probabilidades e intervalos de confianza."),
         (("Regresión (Unidad 3): ", "b"), "regresiones lineal, potencial, exponencial, logarítmica, polinómica, múltiple y "
          "logística, serie de tiempo y estadística multivariable."),
         (("Machine learning (Unidad 4): ", "b"), "redes neuronales de regresión y de clasificación en Google Colab."),
@@ -450,8 +450,8 @@ def parte_unidades_2a4(I):
         "chi-cuadrado al 95 %), 10 cálculo de probabilidades, 11 indicadores (E(X) y V(X) del modelo, e intervalo de "
         "confianza) y 12 conclusión. La tabla resume los modelos discretos con un ejemplo del proyecto:")
     I.tabla([["Modelo", "Cuándo se aplica", "Representación", "Función de probabilidad", "Apariencia", "Indicadores", "Ejemplo"],
-             ["Uniforme", "todos los valores con la misma probabilidad", "X ~ U{1,…,k}", "P(X = x) = 1/k", "plana",
-              "E = (k+1)/2; V = (k²−1)/12", "sorteo de la L3: 1/159.760 cada porción"],
+             ["Uniforme", "todos los valores de a a b con la misma probabilidad", "X ~ U{a,…,b}", "P(X = x) = 1/k", "plana",
+              "E = (a+b)/2; V = (k²−1)/12", "dígito de las décimas del SiO2 (0 a 9)"],
              ["Bernoulli", "un ensayo con dos resultados", "X ~ Ber(p)", "pˣ(1−p)¹⁻ˣ, x = 0, 1", "dos barras",
               "E = p; V = p(1−p)", "una porción de roca, ¿fresca? p = 0,518"],
              ["Binomial", "éxitos en n ensayos fijos", "X ~ B(n, p)", "C(n,x) pˣ(1−p)ⁿ⁻ˣ", "campana entre 0 y n",
@@ -464,7 +464,7 @@ def parte_unidades_2a4(I):
     I.p("Los modelos continuos siguen la plantilla del curso: tabla y gráfica de la distribución, conjetura del modelo, "
         "test de aprobación (correlación de Pearson entre frecuencias observadas y esperadas, y chi-cuadrado frente al "
         "umbral al 95 %), cálculo de probabilidades, intervalo de confianza y conclusión. Las variables continuas se modelan "
-        "en los basaltos (rocas volcánicas máficas), porque mezclar tipos de roca da histogramas con varios picos. Los siete "
+        "en los basaltos (rocas volcánicas máficas), porque mezclar tipos de roca da histogramas con varios picos. Los nueve "
         "modelos pasan la prueba:")
     filas = [["Tipo", "Modelo", "Variable", "Parámetros", "χ²", "Umbral", "IC 95 %"]]
     for f in inf:
@@ -479,7 +479,7 @@ def parte_unidades_2a4(I):
     I.h("13. Intervalos de confianza y Teorema del Límite Central", 2)
     I.p("Por el Teorema del Límite Central, la media de una muestra grande se distribuye normal con error estándar σ/√n; el "
         "intervalo del 95 % es media ± 1,96·σ/√n (para proporciones, p ± 1,96·√(p(1 − p)/n)). Como el dataset completo es el "
-        "marco muestral, su valor se puede calcular: en los siete modelos el intervalo hecho con la muestra lo contiene, lo "
+        "marco muestral, su valor se puede calcular: en los nueve modelos el intervalo hecho con la muestra lo contiene, lo "
         "que valida el procedimiento.")
     I.imagen(RAIZ / "docs" / "img" / "inferencial" / "inf_04_normal_SiO2-tlc.png", 13,
              "Medias de 1 000 muestras de 30 basaltos: forman la campana normal que predice el teorema.")

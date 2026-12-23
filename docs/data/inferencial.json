@@ -89,5 +89,31 @@
   "pearson": "91.5638619946576",
   "ic": "[0.53 ; 0.57]",
   "real": "0.566"
+ },
+ {
+  "documento": "inf_08_bernoulli_fresca",
+  "variable": "X = 1 si la porción de roca está fresca",
+  "tipo": "discreta",
+  "modelo": "Bernoulli",
+  "parametros": "p = 0.518",
+  "n": "222",
+  "chi2": "3.64344111869326e-30",
+  "umbral": "3.84145882069412",
+  "pearson": "100",
+  "ic": "[45.23 % ; 58.37 %]",
+  "real": "46.9"
+ },
+ {
+  "documento": "inf_09_uniforme_decimas",
+  "variable": "X = dígito de las décimas del SiO2",
+  "tipo": "discreta",
+  "modelo": "uniforme",
+  "parametros": "a = 0; b = 9",
+  "n": "373",
+  "chi2": "8.31367292225201",
+  "umbral": "16.9189776046204",
+  "pearson": "NA",
+  "ic": "[4.05 ; 4.63]",
+  "real": "4.42"
  }
 ]

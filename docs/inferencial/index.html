@@ -7,7 +7,7 @@
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Estadística inferencial — Geoquímica de rocas PetDB</title>
-<meta name="description" content="Unidad 2: modelos binomial, geométrico, Poisson, normal, log-normal, exponencial y beta, pruebas de bondad de ajuste e intervalos de confianza.">
+<meta name="description" content="Unidad 2: modelos uniforme, Bernoulli, binomial, geométrico, Poisson, normal, log-normal, exponencial y beta, pruebas de bondad de ajuste e intervalos de confianza.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@
         <li><b>Población, marco y muestra.</b> La población son todas las porciones de roca de la Tierra: es infinita y nunca
           se conoce. El dataset PetDB es el <b>marco muestral</b>, la lista de la que se sortearon las 1.061 porciones de roca;
           por eso la inferencia vale para la población que representa el dataset, con su sesgo hacia las rocas oceánicas.</li>
-        <li><b>Validación del método.</b> El valor del marco sí se puede calcular con el dataset completo. En los siete modelos,
+        <li><b>Validación del método.</b> El valor del marco sí se puede calcular con el dataset completo. En los nueve modelos,
           el intervalo de confianza calculado con la muestra contiene ese valor: el procedimiento funciona.</li>
       </ol>
     </div>
@@ -77,9 +77,9 @@
       <thead><tr><th>Modelo</th><th>Cuándo se aplica</th><th>Representación simbólica</th><th>Función de probabilidad</th>
         <th>Apariencia de la gráfica</th><th>Indicadores</th><th>Ejemplo en el proyecto</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Uniforme</th><td>Todos los valores posibles tienen la misma probabilidad.</td><td>X ~ U{1, …, k}</td>
-          <td>P(X = x) = 1 / k</td><td>Plana: todas las barras de la misma altura.</td><td>E(X) = (k + 1) / 2<br>V(X) = (k² − 1) / 12</td>
-          <td>El sorteo de la Lección 3: cada una de las 159.760 porciones de roca tenía probabilidad 1 / 159.760 de salir.</td></tr>
+        <tr><th scope="row">Uniforme</th><td>Todos los valores posibles (de a hasta b) tienen la misma probabilidad.</td><td>X ~ U{a, …, b}</td>
+          <td>P(X = x) = 1 / k, con k = b − a + 1</td><td>Plana: todas las barras de la misma altura.</td><td>E(X) = (a + b) / 2<br>V(X) = (k² − 1) / 12</td>
+          <td>Dígito de las décimas del SiO<sub>2</sub> medido (0 a 9): cada uno con probabilidad 0,1.</td></tr>
         <tr><th scope="row">Bernoulli</th><td>Un solo ensayo con dos resultados: éxito (1) o fracaso (0).</td><td>X ~ Ber(p)</td>
           <td>P(X = x) = p<sup>x</sup> (1 − p)<sup>1 − x</sup>, x = 0, 1</td><td>Solo dos barras, en 0 y en 1.</td><td>E(X) = p<br>V(X) = p (1 − p)</td>
           <td>Tomar una porción de roca y ver si está fresca: p = 0,518.</td></tr>
@@ -94,6 +94,24 @@
           <td>E(X) = (1 − p) / p<br>V(X) = (1 − p) / p²</td><td>Porciones de roca revisadas antes de la primera ultrabásica: p = 0,176.</td></tr>
       </tbody></table></div>
 
+    <div class="bloque rev">
+      <figure class="grafica"><a href="../img/inferencial/inf_09_uniforme_decimas-realidad.png" target="_blank"><img src="../img/inferencial/inf_09_uniforme_decimas-realidad.png" alt="Barras de frecuencias observadas y esperadas del modelo uniforme" loading="lazy"></a></figure>
+      <div><h4>Discreta · uniforme</h4>
+        <p class="lectura">X = dígito de las décimas del SiO<sub>2</sub> que reportó el laboratorio (en 48,7 % es 7). Los diez
+          dígitos salen parejos, alrededor del 10 % cada uno: modelo uniforme entre 0 y 9. χ² = 8,31 frente a 16,92.
+          E(X) = 4,5, y la media del dataset completo (4,42) cae dentro del intervalo de la muestra: los laboratorios no
+          redondean hacia ningún dígito. P(X ≥ 5) = <b>50 %</b>.</p>
+        <div class="descargas"><a href="https://rpubs.com/rosemeri/inf-09-uniforme-decimas">Documento R en RPubs</a></div></div>
+    </div>
+    <div class="bloque rev">
+      <figure class="grafica"><a href="../img/inferencial/inf_08_bernoulli_fresca-realidad.png" target="_blank"><img src="../img/inferencial/inf_08_bernoulli_fresca-realidad.png" alt="Barras de frecuencias observadas y esperadas del modelo de Bernoulli" loading="lazy"></a></figure>
+      <div><h4>Ordinal · Bernoulli</h4>
+        <p class="lectura">Grado de alteración. Se toma una sola porción de roca: X = 1 si está <b>fresca</b> y 0 si no. Un
+          ensayo con dos resultados: modelo de Bernoulli con p = 0,518, E(X) = p y V(X) = p(1 − p) = 0,25. Como p sale de la
+          misma muestra el ajuste es exacto; la prueba real es el intervalo [45,2 % ; 58,4 %], que contiene el 46,9 % del
+          dataset completo. El binomial de abajo es la suma de cinco de estos ensayos.</p>
+        <div class="descargas"><a href="https://rpubs.com/rosemeri/inf-08-bernoulli-fresca">Documento R en RPubs</a></div></div>
+    </div>
     <div class="bloque rev">
       <figure class="grafica"><a href="../img/inferencial/inf_01_binomial_ambiente-realidad.png" target="_blank"><img src="../img/inferencial/inf_01_binomial_ambiente-realidad.png" alt="Barras de frecuencias observadas y esperadas del modelo binomial" loading="lazy"></a></figure>
       <div><h4>Ordinal · binomial</h4>
@@ -172,7 +190,7 @@
       30 basaltos forman una campana normal, con la desviación que predice el teorema (σ/√30). Derecha: el intervalo del 95 % para
       la media de SiO<sub>2</sub> en basaltos, calculado con la muestra, contiene la media del marco muestral, es decir de
       todos los basaltos del dataset (49,26 %). La
-      tabla del resumen muestra la misma comprobación para los siete modelos.</p>
+      tabla del resumen muestra la misma comprobación para los nueve modelos.</p>
   </section>
 </main>
 

@@ -192,7 +192,7 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
   cambiar las direcciones. En `/inferencial/` (y en el informe, Parte III) va la **tabla de modelos discretos** que pidió:
   Uniforme, Bernoulli, Binomial, Poisson, Geométrico × cuándo se aplica, representación simbólica, función de
   probabilidad, apariencia de la gráfica, indicadores (E, V) y ejemplo del proyecto («explicar, no leer; con ejemplos de
-  nuestro proyecto»). Las continuas siguen con su plantilla vieja hasta que el docente dé sus pasos. Pendiente: el
+  nuestro proyecto»). Como la tabla tiene cinco modelos, el 23/12/2026 se agregaron sus RPubs: **Bernoulli** (`inf_08_bernoulli_fresca`, una porción de roca fresca o no; χ² = 0 por construcción, la prueba es el IC frente al marco) y **uniforme** (`inf_09_uniforme_decimas`, dígito de las décimas del SiO2, χ² 8,31 < 16,92; Pearson no aplica porque Fe es constante; IC de la media 4,5 validado con el dataset: 4,42). El último dígito del año NO es uniforme (χ² 52). Con eso son **nueve** modelos en `/inferencial/` e informe. Las continuas siguen con su plantilla vieja hasta que el docente dé sus pasos. Pendiente: el
   docente pidió sumar al proyecto el uso de IA con QGIS (lo explicará en clase; ya existe `proyecto_qgis.py` con PyQGIS).
 - Se publica desde la rama `main`, carpeta `/docs`. Cualquier push a `docs/` actualiza la web en ~1 min.
 - Repo público: GitHub Pages gratis no funciona en repos privados.

@@ -138,7 +138,7 @@ Fe <- P * length(y)                                    # frecuencia esperada
 corte <- max(which(Fe >= 5))
 Fo2 <- c(Fo[1:(corte - 1)], sum(Fo[corte:length(Fo)]))
 Fe2 <- c(Fe[1:(corte - 1)], sum(Fe[corte:length(Fe)]))
-clase <- c(0:(corte - 2), paste0(corte - 1, " o más"))
+clase <- c(0:(corte - 2), if (corte < length(Fo)) paste0(corte - 1, " o más") else corte - 1)
 realidad <- data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2))
 colnames(realidad) <- c("X (frescas en el lote)", "Observada (Fo)", "Esperada (Fe)")
 
@@ -179,7 +179,7 @@ plot(Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100, pch = 19, col = "#3987e5", las 
      main = "Gráfica N°3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
 abline(a = 0, b = 1, col = "#d95926", lwd = 2)
 
-pearson <- cor(Fo2, Fe2) * 100
+pearson <- if (sd(Fe2) > 0) cor(Fo2, Fe2) * 100 else NA   # si el modelo espera lo mismo en todas las clases, no hay correlación
 gl <- length(Fo2) - 1                                  # grados de libertad
 x2 <- sum((Fo2 - Fe2)^2 / Fe2)                         # chi-cuadrado
 umbral <- qchisq(0.95, gl)                             # valor crítico al 95 %
@@ -209,7 +209,7 @@ tests %>%
 ```
 
 El chi-cuadrado (`r f(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r f(umbral, 2)`):
-`r resultado`. La correlación entre lo observado y lo esperado es de `r f(pearson, 1)` %.
+`r resultado`. `r if (is.na(pearson)) "La correlación de Pearson no se puede calcular: el modelo espera la misma frecuencia en todas las clases." else paste0("La correlación entre lo observado y lo esperado es de ", f(pearson, 1), " %.")`
 
 ## 10. Calcular probabilidades
 
@@ -221,6 +221,7 @@ p1 * 100                                               # en %
 vp <- 0:5                                       # valores que se dibujan
 Pp <- dbinom(vp, n_ensayos, p)
 barplot(Pp * 100, names.arg = vp, las = 1, border = "white", col = ifelse(vp >= 4, "#d95926", "gray75"),
+        ylim = c(0, max(Pp * 100) * 1.25),                # espacio arriba para el rótulo
         main = "Gráfica N°4: P(X ≥ 4) en un lote de 5", xlab = "Porciones de roca frescas en el lote", ylab = "Probabilidad (%)")
 legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.1)
 ```
@@ -302,13 +303,11 @@ p_marco <- mean(todos == "0")
 c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
 ```
 
+
 ## 12. Conclusión
 
-El número de porciones de roca frescas en un lote de 5 sigue un **modelo binomial** con n = 5 y p = `r f(p, 3)`. El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; Pearson
-`r f(pearson, 1)` %) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
-muestra. Con el 95 % de confianza, la proporción de porciones de roca frescas está entre `r f(IC[["inferior"]] * 100, 2)` % y
-`r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %)
-`r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
+El número de porciones de roca frescas en un lote de 5 sigue un **modelo binomial** con n = 5 y p = `r f(p, 3)`. El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; `r if (is.na(pearson)) "Pearson no aplica" else paste0("Pearson ", f(pearson, 1), " %")`) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
+muestra. Con el 95 % de confianza, la proporción de porciones de roca frescas está entre `r f(IC[["inferior"]] * 100, 2)` % y `r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
 
 ```{r guardar, include = FALSE}
 if (dir.exists("docs/data")) {

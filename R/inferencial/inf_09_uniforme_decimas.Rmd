@@ -1,0 +1,301 @@
+---
+title: "Inferencia de una variable discreta (dígito de las décimas del SiO2): modelo uniforme"
+subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
+date: "Diciembre de 2026"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+    highlight: tango
+---
+
+> Proyecto estrictamente académico (Estadística y Probabilidades, FIGEMPA – UCE). Datos: EarthChem PetDB (CC BY 4.0),
+> descargados el 13/10/2026. Web del proyecto: https://crisrumiguano-art.github.io/geoquimica-earthchem-ml/
+
+## 0. Librerías
+
+```{r librerias}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center")
+library(gt)            # tablas con formato
+library(dplyr)         # el operador %>% para armar las tablas
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 1.061 / 0,52
+```
+
+## 1. Cargando los datos
+
+Se usa la **muestra aleatoria simple** de la Lección 3: 1 061 porciones de roca sorteadas de las 159 760 del dataset
+EarthChem PetDB (semilla 2026). El dataset completo es el **marco muestral**: al final sirve para comprobar el intervalo
+de confianza.
+
+```{r carga}
+dir.create("data/muestras", recursive = TRUE, showWarnings = FALSE)
+if (!file.exists("data/muestras/muestra_aleatoria.csv")) {
+  download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/muestras/muestra_aleatoria.csv", "data/muestras/muestra_aleatoria.csv", mode = "wb")
+}
+muestra <- read.csv("data/muestras/muestra_aleatoria.csv", check.names = FALSE)
+dim(muestra)           # porciones de roca (filas) y variables (columnas)
+```
+
+## 2. Selección de la variable: discreta
+
+Variable **discreta**: el dígito de las décimas del SiO2 que reportó el laboratorio (en 48,7 % el dígito es 7). Toma los valores 0 a 9. Si nadie redondea, ningún dígito debería salir más que otro.
+
+```{r seleccion}
+sio2 <- muestra[["SiO2 (wt%)"]]
+sio2 <- sio2[!is.na(sio2)]                               # quita vacíos (en el orden del sorteo)
+x <- round(sio2 * 10) %% 10                             # dígito de las décimas: 48,7 -> 7
+head(data.frame(SiO2 = sio2, decimas = x))
+length(x)                                               # porciones de roca con SiO2
+```
+
+## 3. Conteo
+
+X = dígito de las décimas del SiO2 de cada porción de roca (0, 1, …, 9). Se cuenta cuántas veces salió cada dígito.
+
+```{r conteo}
+y <- x                                                 # X = dígito de las décimas
+y                                                      # valor de X en cada porción de roca
+table(y)                                               # conteo de cada valor: con esto se forma la TDF
+```
+
+## 4. Tabla de distribución de frecuencias
+
+```{r tdf}
+Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # ni: cuántas veces salió 0, 1, 2, ...
+hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el decimal que sobre o falte, a la clase mayor: suma 100
+TDF <- data.frame(X = as.character(0:max(y)), ni = Fo, hi = hi)
+TDF_suma <- rbind(TDF, data.frame(X = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+colnames(TDF_suma) <- c("X (dígito de las décimas)", "ni", "hi(%)")
+
+TDF_suma %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 1*"),
+    subtitle = md("**Distribución de X = dígito de las décimas del SiO2**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
+
+## 5. Diagrama de barras: hi% (local)
+
+```{r barras, fig.width = 8, fig.height = 5}
+barplot(hi,
+        names.arg = 0:max(y),
+        main = "Gráfica N°1: Distribución porcentual de\ndígitos de las décimas del SiO2",
+        xlab = "Dígito de las décimas del SiO2",
+        ylab = "Porcentaje (%)",
+        col = "#86b6ef",
+        ylim = c(0, max(hi) * 1.15),                   # local: la escala llega al máximo de hi
+        las = 1,
+        cex.names = 0.8)
+```
+
+## 6. Conjetura del modelo
+
+**Apariencia:** la gráfica es casi plana: los diez dígitos salen con alturas parecidas, alrededor del 10 %. **Cuándo se aplica:** todos los valores posibles tienen la misma probabilidad. Por las dos cosas se conjetura el **modelo uniforme discreto**.
+
+## 7. Parámetros
+
+```{r parametros}
+a <- 0; b <- 9                                         # valores mínimo y máximo posibles
+k <- b - a + 1                                         # cantidad de valores posibles
+c(a = a, b = b, k = k, P = 1 / k)
+```
+
+El modelo uniforme discreto queda definido por los valores mínimo (a = 0) y máximo (b = 9): cada uno de los k = 10 valores tiene probabilidad 1 / k = 0,1. No se estima nada con la muestra.
+
+## 8. Realidad y modelo
+
+Se compara lo que pasó en la muestra (frecuencia observada, Fo) con lo que el modelo espera (Fe = P(X = x) · número de
+porciones de roca). Para el chi-cuadrado cada clase debe esperar al menos 5 casos: los valores altos se juntan en una clase
+«o más».
+
+```{r realidad, fig.width = 8, fig.height = 5}
+valores <- 0:max(y)
+P <- rep(1 / k, length(valores))                                       # probabilidad de cada valor según el modelo
+P[length(P)] <- 1 / k                               # el último valor acumula la cola ("o más")
+Fe <- P * length(y)                                    # frecuencia esperada
+corte <- max(which(Fe >= 5))
+Fo2 <- c(Fo[1:(corte - 1)], sum(Fo[corte:length(Fo)]))
+Fe2 <- c(Fe[1:(corte - 1)], sum(Fe[corte:length(Fe)]))
+clase <- c(0:(corte - 2), if (corte < length(Fo)) paste0(corte - 1, " o más") else corte - 1)
+realidad <- data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2))
+colnames(realidad) <- c("X (dígito de las décimas)", "Observada (Fo)", "Esperada (Fe)")
+
+realidad %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 2*"),
+    subtitle = md("**Frecuencias observadas y esperadas**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+
+barplot(rbind(Fo2, Fe2), beside = TRUE, names.arg = clase, col = c("#86b6ef", "#d95926"), border = "white", las = 1,
+        ylim = c(0, max(Fo2, Fe2) * 1.2),
+        main = "Gráfica N°2: Realidad (Fo) y modelo uniforme (Fe)", xlab = "Dígito de las décimas del SiO2", ylab = "Cantidad")
+legend("topright", c("realidad (Fo)", "modelo (Fe)"), fill = c("#86b6ef", "#d95926"), bty = "n")
+```
+
+## 9. Tests
+
+**Test de Pearson**: correlación entre lo observado y lo esperado (cerca de 100 % = el modelo copia a la realidad).
+**Test de chi-cuadrado**: si χ² es menor que el umbral (95 % de confianza), se acepta el modelo.
+
+```{r tests, fig.width = 6, fig.height = 5}
+lim <- range(0, Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100)   # mismos ejes en x e y
+plot(Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100, pch = 19, col = "#3987e5", las = 1, xlim = lim, ylim = lim,
+     main = "Gráfica N°3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
+abline(a = 0, b = 1, col = "#d95926", lwd = 2)
+
+pearson <- if (sd(Fe2) > 0) cor(Fo2, Fe2) * 100 else NA   # si el modelo espera lo mismo en todas las clases, no hay correlación
+gl <- length(Fo2) - 1                                  # grados de libertad
+x2 <- sum((Fo2 - Fe2)^2 / Fe2)                         # chi-cuadrado
+umbral <- qchisq(0.95, gl)                             # valor crítico al 95 %
+resultado <- ifelse(x2 < umbral, "se acepta el modelo", "se rechaza el modelo")
+tests <- data.frame(Variable = "X = dígito de las décimas del SiO2", Pearson = round(pearson, 2), Chi_cuadrado = round(x2, 2),
+                    Umbral = round(umbral, 2), Resultado = resultado)
+
+tests %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 3*"),
+    subtitle = md("**Pruebas de bondad de ajuste**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
+
+El chi-cuadrado (`r f(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r f(umbral, 2)`):
+`r resultado`. `r if (is.na(pearson)) "La correlación de Pearson no se puede calcular: el modelo espera la misma frecuencia en todas las clases." else paste0("La correlación entre lo observado y lo esperado es de ", f(pearson, 1), " %.")`
+
+## 10. Calcular probabilidades
+
+**¿Cuál es la probabilidad de que el dígito de las décimas sea 5 o más?**
+
+```{r prob1, fig.width = 8, fig.height = 4.5}
+p1 <- 5 / k
+p1 * 100                                               # en %
+vp <- 0:9                                       # valores que se dibujan
+Pp <- rep(1 / k, length(vp))
+barplot(Pp * 100, names.arg = vp, las = 1, border = "white", col = ifelse(vp >= 5, "#d95926", "gray75"),
+        ylim = c(0, max(Pp * 100) * 1.25),                # espacio arriba para el rótulo
+        main = "Gráfica N°4: P(X ≥ 5)", xlab = "Dígito de las décimas del SiO2", ylab = "Probabilidad (%)")
+legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.1)
+```
+
+**De 100 análisis de SiO2, ¿en cuántos se espera que las décimas terminen en 0?**
+
+```{r prob2}
+c(probabilidad = 1 / k * 100, analisis_esperados_de_100 = 100 / k)
+```
+
+## 11. Indicadores
+
+En inferencial los indicadores salen del modelo: la **esperanza** E(X) (el promedio que se espera a la larga) y la
+**varianza** V(X). Se comparan con la media y la varianza de la muestra.
+
+```{r indicadores}
+EX <- (a + b) / 2                                     # esperanza del modelo uniforme
+VX <- (k^2 - 1) / 12                                  # varianza del modelo uniforme
+indicadores <- data.frame(Indicador = c("Esperanza E(X)", "Varianza V(X)", "Desviación estándar"),
+                          Formula = c("(a + b) / 2", "(k² − 1) / 12", "raíz de V(X)"),
+                          Modelo = round(c(EX, VX, sqrt(VX)), 4),
+                          Muestra = round(c(mean(y), var(y), sd(y)), 4))
+
+indicadores %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 4*"),
+    subtitle = md("**Indicadores del modelo uniforme y de la muestra**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
+
+Intervalo de confianza del 95 % para la **media poblacional** de X (el modelo dice 4,5), con la
+aproximación normal: media ± z·s/√n.
+
+```{r ic}
+z <- qnorm(0.975)
+E <- z * sd(y) / sqrt(length(y))                       # error máximo de estimación
+IC <- c(inferior = mean(y) - E, media = mean(y), superior = mean(y) + E)
+round(IC, 2)
+```
+
+**Comprobación con el marco muestral.** En el dataset completo la media de X sí se puede calcular: ¿el intervalo de la
+muestra la contiene?
+
+```{r comprobacion}
+if (!file.exists("data/earthchem_limpio.csv.gz")) {
+  download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
+}
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+todos <- dataset[["SiO2 (wt%)"]]
+todos <- round(todos[!is.na(todos)] * 10) %% 10
+media_marco <- mean(todos)
+c(media_marco = media_marco, dentro_del_intervalo = media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]])
+```
+
+## 12. Conclusión
+
+El dígito de las décimas del SiO2 sigue un **modelo uniforme discreto** entre 0 y 9: cada dígito tiene probabilidad 0,1. El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; `r if (is.na(pearson)) "Pearson no aplica" else paste0("Pearson ", f(pearson, 1), " %")`) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
+muestra. Con el 95 % de confianza, la media de X está entre `r f(IC[["inferior"]], 2)` y `r f(IC[["superior"]], 2)`, y la del marco muestral (`r f(media_marco, 2)`) `r ifelse(media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo: los laboratorios no prefieren ningún dígito al reportar el SiO2.
+
+```{r guardar, include = FALSE}
+if (dir.exists("docs/data")) {
+  dir.create("docs/data/inferencial", showWarnings = FALSE)
+  write.csv(data.frame(documento = "inf_09_uniforme_decimas", variable = "X = dígito de las décimas del SiO2", tipo = "discreta", modelo = "uniforme",
+                       parametros = "a = 0; b = 9", n = length(y), chi2 = x2, umbral = umbral, pearson = pearson,
+                       ic = paste0("[", round(IC[["inferior"]], 2), " ; ", round(IC[["superior"]], 2), "]"), real = round(media_marco, 2)),
+            "docs/data/inferencial/inf_09_uniforme_decimas.csv", row.names = FALSE, fileEncoding = "UTF-8")
+}
+```

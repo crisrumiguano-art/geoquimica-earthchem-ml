@@ -1,0 +1,303 @@
+---
+title: "Inferencia de una variable ordinal (grado de alteración): modelo de Bernoulli"
+subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
+author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
+date: "Diciembre de 2026"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+    highlight: tango
+---
+
+> Proyecto estrictamente académico (Estadística y Probabilidades, FIGEMPA – UCE). Datos: EarthChem PetDB (CC BY 4.0),
+> descargados el 13/10/2026. Web del proyecto: https://crisrumiguano-art.github.io/geoquimica-earthchem-ml/
+
+## 0. Librerías
+
+```{r librerias}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center")
+library(gt)            # tablas con formato
+library(dplyr)         # el operador %>% para armar las tablas
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 1.061 / 0,52
+```
+
+## 1. Cargando los datos
+
+Se usa la **muestra aleatoria simple** de la Lección 3: 1 061 porciones de roca sorteadas de las 159 760 del dataset
+EarthChem PetDB (semilla 2026). El dataset completo es el **marco muestral**: al final sirve para comprobar el intervalo
+de confianza.
+
+```{r carga}
+dir.create("data/muestras", recursive = TRUE, showWarnings = FALSE)
+if (!file.exists("data/muestras/muestra_aleatoria.csv")) {
+  download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/muestras/muestra_aleatoria.csv", "data/muestras/muestra_aleatoria.csv", mode = "wb")
+}
+muestra <- read.csv("data/muestras/muestra_aleatoria.csv", check.names = FALSE)
+dim(muestra)           # porciones de roca (filas) y variables (columnas)
+```
+
+## 2. Selección de la variable: ordinal
+
+Variable **ordinal**: grado de alteración (fresca < leve < moderada < extensa < casi total < total). Se toma **una** porción de roca y se mira un solo resultado: está **fresca** (éxito) o no.
+
+```{r seleccion}
+x <- muestra[["Alteration Grade"]]                   # grado de alteración, guardado como código 0-5
+x <- x[!is.na(x)]                                      # quita vacíos (en el orden del sorteo)
+x <- as.character(factor(x, levels = 0:5,              # códigos -> nombres en español
+                         labels = c("fresca", "leve", "moderada", "extensa", "casi total", "total")))
+table(x)                                               # categorías de la variable en la muestra
+exito <- x == "fresca"                            # TRUE = porciones de roca frescas
+c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))
+```
+
+## 3. Conteo
+
+Cada porción de roca es un ensayo: **X = 1** si está fresca y **X = 0** si no. Es la variable más simple posible (discreta, con dos valores); el modelo binomial es la suma de varias de estas.
+
+```{r conteo}
+y <- as.integer(exito)                                 # X = 1 si está fresca, 0 si no
+y                                                      # valor de X en cada porción de roca
+table(y)                                               # conteo de cada valor: con esto se forma la TDF
+```
+
+## 4. Tabla de distribución de frecuencias
+
+```{r tdf}
+Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # ni: cuántas veces salió 0, 1, 2, ...
+hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el decimal que sobre o falte, a la clase mayor: suma 100
+TDF <- data.frame(X = as.character(0:max(y)), ni = Fo, hi = hi)
+TDF_suma <- rbind(TDF, data.frame(X = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+colnames(TDF_suma) <- c("X (1 = fresca)", "ni", "hi(%)")
+
+TDF_suma %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 1*"),
+    subtitle = md("**Distribución de X = 1 si la porción de roca está fresca**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
+
+## 5. Diagrama de barras: hi% (local)
+
+```{r barras, fig.width = 8, fig.height = 5}
+barplot(hi,
+        names.arg = 0:max(y),
+        main = "Gráfica N°1: Distribución porcentual de\nX = 1 si la porción de roca está fresca",
+        xlab = "X (0 = alterada, 1 = fresca)",
+        ylab = "Porcentaje (%)",
+        col = "#86b6ef",
+        ylim = c(0, max(hi) * 1.15),                   # local: la escala llega al máximo de hi
+        las = 1,
+        cex.names = 0.8)
+```
+
+## 6. Conjetura del modelo
+
+**Apariencia:** la gráfica tiene solo dos barras, en 0 y en 1, de altura parecida. **Cuándo se aplica:** un solo ensayo con dos resultados posibles (éxito o fracaso). Por las dos cosas se conjetura el **modelo de Bernoulli**.
+
+## 7. Parámetros
+
+```{r parametros}
+p <- mean(y)                                          # probabilidad de éxito: proporción de frescas
+p
+```
+
+El modelo de Bernoulli tiene un solo parámetro: p, la probabilidad de que la porción de roca esté fresca, que se estima con la proporción de la muestra. Como p sale de la misma muestra, el modelo reproduce exactamente las dos frecuencias (en el test, χ² = 0): la prueba de verdad es el intervalo de confianza del paso 11, que se compara con el dataset completo.
+
+## 8. Realidad y modelo
+
+Se compara lo que pasó en la muestra (frecuencia observada, Fo) con lo que el modelo espera (Fe = P(X = x) · número de
+porciones de roca). Para el chi-cuadrado cada clase debe esperar al menos 5 casos: los valores altos se juntan en una clase
+«o más».
+
+```{r realidad, fig.width = 8, fig.height = 5}
+valores <- 0:max(y)
+P <- dbinom(valores, 1, p)                                       # probabilidad de cada valor según el modelo
+P[length(P)] <- 1 - pbinom(max(y) - 1, 1, p)                               # el último valor acumula la cola ("o más")
+Fe <- P * length(y)                                    # frecuencia esperada
+corte <- max(which(Fe >= 5))
+Fo2 <- c(Fo[1:(corte - 1)], sum(Fo[corte:length(Fo)]))
+Fe2 <- c(Fe[1:(corte - 1)], sum(Fe[corte:length(Fe)]))
+clase <- c(0:(corte - 2), if (corte < length(Fo)) paste0(corte - 1, " o más") else corte - 1)
+realidad <- data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2))
+colnames(realidad) <- c("X (1 = fresca)", "Observada (Fo)", "Esperada (Fe)")
+
+realidad %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 2*"),
+    subtitle = md("**Frecuencias observadas y esperadas**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+
+barplot(rbind(Fo2, Fe2), beside = TRUE, names.arg = clase, col = c("#86b6ef", "#d95926"), border = "white", las = 1,
+        ylim = c(0, max(Fo2, Fe2) * 1.2),
+        main = "Gráfica N°2: Realidad (Fo) y modelo Bernoulli (Fe)", xlab = "X (0 = alterada, 1 = fresca)", ylab = "Cantidad")
+legend("topright", c("realidad (Fo)", "modelo (Fe)"), fill = c("#86b6ef", "#d95926"), bty = "n")
+```
+
+## 9. Tests
+
+**Test de Pearson**: correlación entre lo observado y lo esperado (cerca de 100 % = el modelo copia a la realidad).
+**Test de chi-cuadrado**: si χ² es menor que el umbral (95 % de confianza), se acepta el modelo.
+
+```{r tests, fig.width = 6, fig.height = 5}
+lim <- range(0, Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100)   # mismos ejes en x e y
+plot(Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100, pch = 19, col = "#3987e5", las = 1, xlim = lim, ylim = lim,
+     main = "Gráfica N°3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
+abline(a = 0, b = 1, col = "#d95926", lwd = 2)
+
+pearson <- if (sd(Fe2) > 0) cor(Fo2, Fe2) * 100 else NA   # si el modelo espera lo mismo en todas las clases, no hay correlación
+gl <- length(Fo2) - 1                                  # grados de libertad
+x2 <- sum((Fo2 - Fe2)^2 / Fe2)                         # chi-cuadrado
+umbral <- qchisq(0.95, gl)                             # valor crítico al 95 %
+resultado <- ifelse(x2 < umbral, "se acepta el modelo", "se rechaza el modelo")
+tests <- data.frame(Variable = "X = 1 si la porción de roca está fresca", Pearson = round(pearson, 2), Chi_cuadrado = round(x2, 2),
+                    Umbral = round(umbral, 2), Resultado = resultado)
+
+tests %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 3*"),
+    subtitle = md("**Pruebas de bondad de ajuste**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
+
+El chi-cuadrado (`r f(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r f(umbral, 2)`):
+`r resultado`. `r if (is.na(pearson)) "La correlación de Pearson no se puede calcular: el modelo espera la misma frecuencia en todas las clases." else paste0("La correlación entre lo observado y lo esperado es de ", f(pearson, 1), " %.")`
+
+## 10. Calcular probabilidades
+
+**Si se toma una porción de roca al azar, ¿cuál es la probabilidad de que esté fresca?**
+
+```{r prob1, fig.width = 8, fig.height = 4.5}
+p1 <- dbinom(1, 1, p)
+p1 * 100                                               # en %
+vp <- 0:1                                       # valores que se dibujan
+Pp <- dbinom(vp, 1, p)
+barplot(Pp * 100, names.arg = vp, las = 1, border = "white", col = ifelse(vp == 1, "#d95926", "gray75"),
+        ylim = c(0, max(Pp * 100) * 1.25),                # espacio arriba para el rótulo
+        main = "Gráfica N°4: P(X = 1)", xlab = "X (0 = alterada, 1 = fresca)", ylab = "Probabilidad (%)")
+legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.1)
+```
+
+**¿Y la probabilidad de que tenga algún grado de alteración (X = 0)?**
+
+```{r prob2}
+c(alterada = dbinom(0, 1, p) * 100)                    # en %
+```
+
+## 11. Indicadores
+
+En inferencial los indicadores salen del modelo: la **esperanza** E(X) (el promedio que se espera a la larga) y la
+**varianza** V(X). Se comparan con la media y la varianza de la muestra.
+
+```{r indicadores}
+EX <- p                                               # esperanza del modelo de Bernoulli
+VX <- p * (1 - p)                                     # varianza del modelo de Bernoulli
+indicadores <- data.frame(Indicador = c("Esperanza E(X)", "Varianza V(X)", "Desviación estándar"),
+                          Formula = c("p", "p · (1 − p)", "raíz de V(X)"),
+                          Modelo = round(c(EX, VX, sqrt(VX)), 4),
+                          Muestra = round(c(mean(y), var(y), sd(y)), 4))
+
+indicadores %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 4*"),
+    subtitle = md("**Indicadores del modelo Bernoulli y de la muestra**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
+
+Intervalo de confianza del 95 % para la **proporción poblacional** de porciones de roca frescas (la p del modelo), con la aproximación normal: p ± z·√(p(1 − p)/n).
+
+```{r ic}
+p_m <- mean(exito)                                     # proporción en la muestra
+z <- qnorm(0.975)
+E <- z * sqrt(p_m * (1 - p_m) / length(exito))         # error máximo de estimación
+IC <- c(inferior = p_m - E, proporcion = p_m, superior = p_m + E)
+round(IC * 100, 2)                                     # en %
+```
+
+**Comprobación con el marco muestral.** En el dataset completo (el marco del que se sorteó la muestra) la proporción sí se
+puede calcular: ¿el intervalo de la muestra la contiene?
+
+```{r comprobacion}
+if (!file.exists("data/earthchem_limpio.csv.gz")) {
+  download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
+}
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+todos <- as.character(dataset[["Alteration Grade"]])
+todos <- todos[!is.na(todos) & todos != ""]
+p_marco <- mean(todos == "0")
+c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
+```
+
+
+## 12. Conclusión
+
+Que una porción de roca esté fresca sigue un **modelo de Bernoulli** con p = `r f(p, 3)`. El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; `r if (is.na(pearson)) "Pearson no aplica" else paste0("Pearson ", f(pearson, 1), " %")`) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
+muestra. Con el 95 % de confianza, la proporción de porciones de roca frescas está entre `r f(IC[["inferior"]] * 100, 2)` % y `r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
+
+```{r guardar, include = FALSE}
+if (dir.exists("docs/data")) {
+  dir.create("docs/data/inferencial", showWarnings = FALSE)
+  write.csv(data.frame(documento = "inf_08_bernoulli_fresca", variable = "X = 1 si la porción de roca está fresca", tipo = "discreta", modelo = "Bernoulli",
+                       parametros = paste0("p = ", round(p, 3)), n = length(y), chi2 = x2, umbral = umbral, pearson = pearson,
+                       ic = paste0("[", round(IC[["inferior"]] * 100, 2), " % ; ", round(IC[["superior"]] * 100, 2), " %]"), real = round(p_marco * 100, 2)),
+            "docs/data/inferencial/inf_08_bernoulli_fresca.csv", row.names = FALSE, fileEncoding = "UTF-8")
+}
+```

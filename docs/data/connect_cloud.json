@@ -123,5 +123,15 @@
     "titulo": "Regresión logística: ¿roca de arco volcánico?",
     "rpubs": "https://rpubs.com/rosemeri/reg-09-logistica-arco",
     "connect": "https://01a2728e-5beb-b9e7-469f-4076e0d7c5ff.share.connect.posit.cloud/"
+  },
+  "inf_08_bernoulli_fresca": {
+    "titulo": "Inferencia de una variable ordinal (grado de alteración): modelo de Bernoulli",
+    "rpubs": "https://rpubs.com/rosemeri/inf-08-bernoulli-fresca",
+    "connect": "https://01a2a51d-eb8d-f639-813f-7cf78f9695fb.share.connect.posit.cloud/"
+  },
+  "inf_09_uniforme_decimas": {
+    "titulo": "Inferencia de una variable discreta (dígito de las décimas del SiO2): modelo uniforme",
+    "rpubs": "https://rpubs.com/rosemeri/inf-09-uniforme-decimas",
+    "connect": "https://01a2a51e-3c66-58a1-d187-318c15de539c.share.connect.posit.cloud/"
   }
 }

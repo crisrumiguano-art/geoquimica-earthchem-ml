@@ -1,0 +1,2 @@
+"documento","variable","tipo","modelo","parametros","n","chi2","umbral","pearson","ic","real"
+"inf_08_bernoulli_fresca","X = 1 si la porción de roca está fresca","discreta","Bernoulli","p = 0.518",222,3.64344111869326e-30,3.84145882069412,100,"[45.23 % ; 58.37 %]",46.9

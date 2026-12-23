@@ -386,10 +386,7 @@ DISCRETA = '''
 {seleccion_texto}
 
 ```{{r seleccion}}
-{seleccion}
-table(x)                                               # categorías de la variable en la muestra
-exito <- x == "{exito_cat}"                            # TRUE = {exito_texto}
-c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))
+{seleccion_codigo}
 ```
 
 ## 3. Conteo
@@ -455,7 +452,7 @@ Fe <- P * length(y)                                    # frecuencia esperada
 corte <- max(which(Fe >= 5))
 Fo2 <- c(Fo[1:(corte - 1)], sum(Fo[corte:length(Fo)]))
 Fe2 <- c(Fe[1:(corte - 1)], sum(Fe[corte:length(Fe)]))
-clase <- c(0:(corte - 2), paste0(corte - 1, " o más"))
+clase <- c(0:(corte - 2), if (corte < length(Fo)) paste0(corte - 1, " o más") else corte - 1)
 realidad <- data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2))
 colnames(realidad) <- c("{nombre_x}", "Observada (Fo)", "Esperada (Fe)")
 
@@ -478,7 +475,7 @@ plot(Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100, pch = 19, col = "#3987e5", las 
      main = "Gráfica N°3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
 abline(a = 0, b = 1, col = "#d95926", lwd = 2)
 
-pearson <- cor(Fo2, Fe2) * 100
+pearson <- if (sd(Fe2) > 0) cor(Fo2, Fe2) * 100 else NA   # si el modelo espera lo mismo en todas las clases, no hay correlación
 gl <- length(Fo2) - 1                                  # grados de libertad
 x2 <- sum((Fo2 - Fe2)^2 / Fe2)                         # chi-cuadrado
 umbral <- qchisq(0.95, gl)                             # valor crítico al 95 %
@@ -490,7 +487,7 @@ tests <- data.frame(Variable = "{variable_y}", Pearson = round(pearson, 2), Chi_
 ```
 
 El chi-cuadrado (`r f(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r f(umbral, 2)`):
-`r resultado`. La correlación entre lo observado y lo esperado es de `r f(pearson, 1)` %.
+`r resultado`. `r if (is.na(pearson)) "La correlación de Pearson no se puede calcular: el modelo espera la misma frecuencia en todas las clases." else paste0("La correlación entre lo observado y lo esperado es de ", f(pearson, 1), " %.")`
 
 ## 10. Calcular probabilidades
 
@@ -502,6 +499,7 @@ p1 * 100                                               # en %
 vp <- 0:{max_vp}                                       # valores que se dibujan
 Pp <- {p_grafica}
 barplot(Pp * 100, names.arg = vp, las = 1, border = "white", col = ifelse(vp {marca1}, "#d95926", "gray75"),
+        ylim = c(0, max(Pp * 100) * 1.25),                # espacio arriba para el rótulo
         main = "Gráfica N°4: {titulo_p1}", xlab = "{eje}", ylab = "Probabilidad (%)")
 legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.1)
 ```
@@ -527,7 +525,14 @@ indicadores <- data.frame(Indicador = c("Esperanza E(X)", "Varianza V(X)", "Desv
 {gt_indicadores}
 ```
 
-{ic_texto}
+{ic_parte}
+## 12. Conclusión
+
+{conclusion} El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; `r if (is.na(pearson)) "Pearson no aplica" else paste0("Pearson ", f(pearson, 1), " %")`) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
+muestra. {conclusion_ic}
+'''
+
+IC_PARTE_PROPORCION = '''{ic_texto}
 
 ```{{r ic}}
 {ic}
@@ -547,14 +552,15 @@ p_marco <- mean(todos == "{categoria}")
 c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
 ```
 
-## 12. Conclusión
-
-{conclusion} El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; Pearson
-`r f(pearson, 1)` %) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
-muestra. Con el 95 % de confianza, la proporción de {exito_texto} está entre `r f(IC[["inferior"]] * 100, 2)` % y
-`r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %)
-`r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
 '''
+
+CONCLUSION_IC_PROPORCION = ('Con el 95 % de confianza, la proporción de {exito_texto} está entre `r f(IC[["inferior"]] * 100, 2)` % y '
+    '`r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %) '
+    '`r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.')
+
+SELECCION_SUFIJO = ('\ntable(x)                                               # categorías de la variable en la muestra\n'
+    'exito <- x == "{exito_cat}"                            # TRUE = {exito_texto}\n'
+    'c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))')
 
 IC_PROPORCION = '''p_m <- mean(exito)                                     # proporción en la muestra
 z <- qnorm(0.975)
@@ -690,6 +696,110 @@ DISCRETAS = [
                     "λ = `r f(lambda, 2)`."),
 ]
 
+
+IC_UNIFORME = """Intervalo de confianza del 95 % para la **media poblacional** de X (el modelo dice 4,5), con la
+aproximación normal: media ± z·s/√n.
+
+```{r ic}
+z <- qnorm(0.975)
+E <- z * sd(y) / sqrt(length(y))                       # error máximo de estimación
+IC <- c(inferior = mean(y) - E, media = mean(y), superior = mean(y) + E)
+round(IC, 2)
+```
+
+**Comprobación con el marco muestral.** En el dataset completo la media de X sí se puede calcular: ¿el intervalo de la
+muestra la contiene?
+
+```{r comprobacion}
+if (!file.exists("data/earthchem_limpio.csv.gz")) {
+  download.file("URLAQUIdata/earthchem_limpio.csv.gz", "data/earthchem_limpio.csv.gz", mode = "wb")
+}
+dataset <- read.csv(gzfile("data/earthchem_limpio.csv.gz", encoding = "UTF-8"), check.names = FALSE)
+todos <- dataset[["SiO2 (wt%)"]]
+todos <- round(todos[!is.na(todos)] * 10) %% 10
+media_marco <- mean(todos)
+c(media_marco = media_marco, dentro_del_intervalo = media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]])
+```
+""".replace("URLAQUI", URL)
+
+DISCRETAS += [
+    dict(nombre="inf_08_bernoulli_fresca", col="Alteration Grade", categoria="0", tipo="ordinal", modelo="Bernoulli",
+         titulo="Inferencia de una variable ordinal (grado de alteración): modelo de Bernoulli",
+         exito_cat="fresca", exito_texto="porciones de roca frescas",
+         seleccion_texto="Variable **ordinal**: grado de alteración (fresca < leve < moderada < extensa < casi total < total). "
+                         "Se toma **una** porción de roca y se mira un solo resultado: está **fresca** (éxito) o no.",
+         seleccion=ALTERACION, unidad="porción de roca", unidades="porciones de roca",
+         conteo_texto="Cada porción de roca es un ensayo: **X = 1** si está fresca y **X = 0** si no. Es la variable más "
+                      "simple posible (discreta, con dos valores); el modelo binomial es la suma de varias de estas.",
+         construir="y <- as.integer(exito)                                 # X = 1 si está fresca, 0 si no",
+         nombre_x="X (1 = fresca)",
+         variable_y="X = 1 si la porción de roca está fresca", titulo_grafica="X = 1 si la porción de roca está fresca",
+         eje="X (0 = alterada, 1 = fresca)",
+         conjetura="**Apariencia:** la gráfica tiene solo dos barras, en 0 y en 1, de altura parecida. **Cuándo se aplica:** "
+                   "un solo ensayo con dos resultados posibles (éxito o fracaso). Por las dos cosas se conjetura el "
+                   "**modelo de Bernoulli**.",
+         param="p <- mean(y)                                          # probabilidad de éxito: proporción de frescas\np",
+         param_texto="El modelo de Bernoulli tiene un solo parámetro: p, la probabilidad de que la porción de roca esté "
+                     "fresca, que se estima con la proporción de la muestra. Como p sale de la misma muestra, el modelo "
+                     "reproduce exactamente las dos frecuencias (en el test, χ² = 0): la prueba de verdad es el intervalo de "
+                     "confianza del paso 11, que se compara con el dataset completo.",
+         p_puntual="dbinom(valores, 1, p)", p_cola="1 - pbinom(max(y) - 1, 1, p)", max_vp=1,
+         pregunta1="Si se toma una porción de roca al azar, ¿cuál es la probabilidad de que esté fresca?",
+         p1="dbinom(1, 1, p)", marca1="== 1", titulo_p1="P(X = 1)",
+         pregunta2="¿Y la probabilidad de que tenga algún grado de alteración (X = 0)?",
+         p2="c(alterada = dbinom(0, 1, p) * 100)                    # en %",
+         indicadores="EX <- p                                               # esperanza del modelo de Bernoulli\n"
+                     "VX <- p * (1 - p)                                     # varianza del modelo de Bernoulli",
+         formula_e="p", formula_v="p · (1 − p)",
+         ic_texto="Intervalo de confianza del 95 % para la **proporción poblacional** de porciones de roca frescas (la p del "
+                  "modelo), con la aproximación normal: p ± z·√(p(1 − p)/n).",
+         parametros='paste0("p = ", round(p, 3))',
+         conclusion="Que una porción de roca esté fresca sigue un **modelo de Bernoulli** con p = `r f(p, 3)`."),
+    dict(nombre="inf_09_uniforme_decimas", col="SiO2 (wt%)", categoria="", tipo="discreta", modelo="uniforme",
+         titulo="Inferencia de una variable discreta (dígito de las décimas del SiO2): modelo uniforme",
+         exito_texto="", seleccion=None,
+         seleccion_texto="Variable **discreta**: el dígito de las décimas del SiO2 que reportó el laboratorio (en 48,7 % el "
+                         "dígito es 7). Toma los valores 0 a 9. Si nadie redondea, ningún dígito debería salir más que otro.",
+         seleccion_codigo='sio2 <- muestra[["SiO2 (wt%)"]]\n'
+                          'sio2 <- sio2[!is.na(sio2)]                               # quita vacíos (en el orden del sorteo)\n'
+                          'x <- round(sio2 * 10) %% 10                             # dígito de las décimas: 48,7 -> 7\n'
+                          'head(data.frame(SiO2 = sio2, decimas = x))\n'
+                          'length(x)                                               # porciones de roca con SiO2',
+         unidad="porción de roca", unidades="porciones de roca",
+         conteo_texto="X = dígito de las décimas del SiO2 de cada porción de roca (0, 1, …, 9). Se cuenta cuántas veces salió "
+                      "cada dígito.",
+         construir="y <- x                                                 # X = dígito de las décimas",
+         nombre_x="X (dígito de las décimas)",
+         variable_y="X = dígito de las décimas del SiO2", titulo_grafica="dígitos de las décimas del SiO2",
+         eje="Dígito de las décimas del SiO2",
+         conjetura="**Apariencia:** la gráfica es casi plana: los diez dígitos salen con alturas parecidas, alrededor del "
+                   "10 %. **Cuándo se aplica:** todos los valores posibles tienen la misma probabilidad. Por las dos cosas "
+                   "se conjetura el **modelo uniforme discreto**.",
+         param="a <- 0; b <- 9                                         # valores mínimo y máximo posibles\n"
+               "k <- b - a + 1                                         # cantidad de valores posibles\n"
+               "c(a = a, b = b, k = k, P = 1 / k)",
+         param_texto="El modelo uniforme discreto queda definido por los valores mínimo (a = 0) y máximo (b = 9): cada uno "
+                     "de los k = 10 valores tiene probabilidad 1 / k = 0,1. No se estima nada con la muestra.",
+         p_puntual="rep(1 / k, length(valores))", p_cola="1 / k", max_vp=9,
+         pregunta1="¿Cuál es la probabilidad de que el dígito de las décimas sea 5 o más?",
+         p1="5 / k", marca1=">= 5", titulo_p1="P(X ≥ 5)",
+         pregunta2="De 100 análisis de SiO2, ¿en cuántos se espera que las décimas terminen en 0?",
+         p2="c(probabilidad = 1 / k * 100, analisis_esperados_de_100 = 100 / k)",
+         indicadores="EX <- (a + b) / 2                                     # esperanza del modelo uniforme\n"
+                     "VX <- (k^2 - 1) / 12                                  # varianza del modelo uniforme",
+         formula_e="(a + b) / 2", formula_v="(k² − 1) / 12",
+         ic_parte=IC_UNIFORME,
+         conclusion_ic='Con el 95 % de confianza, la media de X está entre `r f(IC[["inferior"]], 2)` y '
+                       '`r f(IC[["superior"]], 2)`, y la del marco muestral (`r f(media_marco, 2)`) '
+                       '`r ifelse(media_marco >= IC[["inferior"]] & media_marco <= IC[["superior"]], "cae dentro", "queda fuera")` '
+                       'del intervalo: los laboratorios no prefieren ningún dígito al reportar el SiO2.',
+         guardar=dict(ic_texto='paste0("[", round(IC[["inferior"]], 2), " ; ", round(IC[["superior"]], 2), "]")',
+                      real="round(media_marco, 2)"),
+         parametros='"a = 0; b = 9"',
+         conclusion="El dígito de las décimas del SiO2 sigue un **modelo uniforme discreto** entre 0 y 9: cada dígito "
+                    "tiene probabilidad 0,1."),
+]
+
 LGN5 = LGN.replace("Gráfica N° 2: Ley de los grandes números", "Gráfica N°5: Ley de los grandes números").replace("ylim = c(0, 0.6)", "ylim = c(0, 1)")
 
 
@@ -699,13 +809,18 @@ def discreta(c):
                   gt_realidad=gt("realidad", 2, "Frecuencias observadas y esperadas"),
                   gt_tests=gt("tests", 3, "Pruebas de bondad de ajuste"),
                   gt_indicadores=gt("indicadores", 4, f"Indicadores del modelo {c['modelo']} y de la muestra"))
-    cuerpo = DISCRETA.format(**c, **tablas, url=URL, p_grafica=c["p_puntual"].replace("valores", "vp"),
-                             lgn=LGN5 if c["modelo"] == "binomial" else "", ic=IC_PROPORCION)
+    partes = dict(
+        seleccion_codigo=c.get("seleccion_codigo") or c["seleccion"] + SELECCION_SUFIJO.format(**c),
+        ic_parte=c.get("ic_parte") or IC_PARTE_PROPORCION.format(ic_texto=c["ic_texto"], ic=IC_PROPORCION, url=URL,
+                                                                  col=c["col"], categoria=c["categoria"]),
+        conclusion_ic=c.get("conclusion_ic") or CONCLUSION_IC_PROPORCION.format(**c))
+    cuerpo = DISCRETA.format(**{**c, **partes}, **tablas, url=URL, p_grafica=c["p_puntual"].replace("valores", "vp"),
+                             lgn=LGN5 if c["modelo"] == "binomial" else "")
+    guardar = c.get("guardar", dict(ic_texto='paste0("[", round(IC[["inferior"]] * 100, 2), " % ; ", round(IC[["superior"]] * 100, 2), " %]")',
+                                    real="round(p_marco * 100, 2)"))
     return (CABECERA_DISCRETA.format(titulo=c["titulo"], autores=AUTORES, url=URL) + cuerpo
             + GUARDAR.format(nombre=c["nombre"], etiqueta=c["variable_y"], tipo="discreta", modelo=c["modelo"],
-                             parametros=c["parametros"], n_resumen="length(y)",
-                             ic_texto='paste0("[", round(IC[["inferior"]] * 100, 2), " % ; ", round(IC[["superior"]] * 100, 2), " %]")',
-                             real="round(p_marco * 100, 2)"))
+                             parametros=c["parametros"], n_resumen="length(y)", **guardar))
 
 
 def main():
