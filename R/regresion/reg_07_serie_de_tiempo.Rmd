@@ -31,7 +31,7 @@ dim(dataset)
 
 ## 2. La serie
 
-Cantidad de análisis de la base publicados cada año, de 1965 a 2024 (2025 está incompleto porque la base se descargó
+Cantidad de análisis de la base publicados cada año, de 1965 a 2024 (2025 está incompleto porque el dataset se descargó
 en octubre de 2026 y las publicaciones tardan en cargarse).
 
 ```{r serie}

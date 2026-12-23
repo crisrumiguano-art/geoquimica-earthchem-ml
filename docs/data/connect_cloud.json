@@ -50,7 +50,7 @@
     "connect": "https://01a27289-c786-995e-4c8d-9ca3fd4a6498.share.connect.posit.cloud/"
   },
   "inf_01_binomial_ambiente": {
-    "titulo": "Inferencia de una variable nominal (ambiente tectónico): modelo binomial",
+    "titulo": "Inferencia de una variable ordinal (grado de alteración): modelo binomial",
     "rpubs": "https://rpubs.com/rosemeri/inf-01-binomial-ambiente",
     "connect": "https://01a2728a-17c2-bc0c-4a65-1e7a8adce0da.share.connect.posit.cloud/"
   },
@@ -60,7 +60,7 @@
     "connect": "https://01a2728a-5caa-0f11-b11f-6d3a9c92c6cf.share.connect.posit.cloud/"
   },
   "inf_03_poisson_intermedias": {
-    "titulo": "Inferencia de una variable discreta (conteo de andesitas): modelo de Poisson",
+    "titulo": "Inferencia de una variable ordinal (clase según SiO2): modelo de Poisson",
     "rpubs": "https://rpubs.com/rosemeri/inf-03-poisson-intermedias",
     "connect": "https://01a2728a-ae20-5bb3-2a7b-dfdd248f8c63.share.connect.posit.cloud/"
   },

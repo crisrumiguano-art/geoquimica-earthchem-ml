@@ -343,3 +343,4 @@ figure.variable figcaption a { color: var(--muted); }
   .visor-rpubs { width: 100vw; height: 100dvh; border: 0; }
   .visor-ext { display: none; }
 }
+.modelos td:nth-child(3), .modelos td:nth-child(4), .modelos td:nth-child(6) { white-space: nowrap; }

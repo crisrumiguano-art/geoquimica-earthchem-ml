@@ -234,7 +234,7 @@ del intervalo.
 '''
 
 TLC = '''
-**Teorema del Límite Central.** Si se sacan muchas muestras de 30 basaltos de la base y se calcula la media de cada
+**Teorema del Límite Central.** Si se sacan muchas muestras de 30 basaltos del dataset y se calcula la media de cada
 una, esas medias forman una campana normal centrada en la media del marco, con desviación σ/√30, aunque los datos
 originales no sean normales.
 
@@ -335,86 +335,174 @@ def continua(c):
                                       real="round(media_marco, 3)"))
 
 
+# Variables ordinales/discretas: los 13 pasos que dio el docente para el RPubs de inferencial (clase del 21/12/2026):
+# 0 Librerías · 1 Cargando los datos · 2 Selección variable ordinal/discreta · 3 Conteo · 4 TDF · 5 Diagrama de barras
+# hi% (local) · 6 Conjetura · 7 Parámetros · 8 Realidad y modelo · 9 Tests · 10 Calcular probabilidades ·
+# 11 Indicadores · 12 Conclusión.
+CABECERA_DISCRETA = '''---
+title: "{titulo}"
+subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
+author: "{autores}"
+date: "Diciembre de 2026"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+    highlight: tango
+---
+
+> Proyecto estrictamente académico (Estadística y Probabilidades, FIGEMPA – UCE). Datos: EarthChem PetDB (CC BY 4.0),
+> descargados el 13/10/2026. Web del proyecto: https://crisrumiguano-art.github.io/geoquimica-earthchem-ml/
+
+## 0. Librerías
+
+```{{r librerias}}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center")
+library(gt)            # tablas con formato
+library(dplyr)         # el operador %>% para armar las tablas
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 1.061 / 0,52
+```
+
+## 1. Cargando los datos
+
+Se usa la **muestra aleatoria simple** de la Lección 3: 1 061 porciones de roca sorteadas de las 159 760 del dataset
+EarthChem PetDB (semilla 2026). El dataset completo es el **marco muestral**: al final sirve para comprobar el intervalo
+de confianza.
+
+```{{r carga}}
+dir.create("data/muestras", recursive = TRUE, showWarnings = FALSE)
+if (!file.exists("data/muestras/muestra_aleatoria.csv")) {{
+  download.file("{url}data/muestras/muestra_aleatoria.csv", "data/muestras/muestra_aleatoria.csv", mode = "wb")
+}}
+muestra <- read.csv("data/muestras/muestra_aleatoria.csv", check.names = FALSE)
+dim(muestra)           # porciones de roca (filas) y variables (columnas)
+```
+'''
+
 DISCRETA = '''
-## 2. Tabla de distribución de cantidad
+## 2. Selección de la variable: {tipo}
 
-{explicacion}
+{seleccion_texto}
 
-```{{r tabla}}
-x <- as.character(muestra[["{col}"]])
-x <- x[!is.na(x) & x != ""]                            # quita vacíos (en el orden del sorteo)
-exito <- x == "{categoria}"                            # TRUE = {exito_texto}
+```{{r seleccion}}
+{seleccion}
+table(x)                                               # categorías de la variable en la muestra
+exito <- x == "{exito_cat}"                            # TRUE = {exito_texto}
 c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))
+```
+
+## 3. Conteo
+
+{conteo_texto}
+
+```{{r conteo}}
 {construir}
-Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # cuántas veces salió 0, 1, 2, ...
+y                                                      # valor de X en cada {unidad}
+table(y)                                               # conteo de cada valor: con esto se forma la TDF
+```
+
+## 4. Tabla de distribución de frecuencias
+
+```{{r tdf}}
+Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # ni: cuántas veces salió 0, 1, 2, ...
 hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
-hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
-TDF <- data.frame(valor = 0:max(y), ni = Fo, hi)
-TDF_suma <- rbind(TDF, data.frame(valor = "TOTAL", ni = sum(Fo), hi = sum(hi)))
-knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de {variable_y}")
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el decimal que sobre o falte, a la clase mayor: suma 100
+TDF <- data.frame(X = as.character(0:max(y)), ni = Fo, hi = hi)
+TDF_suma <- rbind(TDF, data.frame(X = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+colnames(TDF_suma) <- c("{nombre_x}", "ni", "hi(%)")
+
+{gt_tdf}
 ```
 
-## 3. Gráfica de distribución de cantidad
+## 5. Diagrama de barras: hi% (local)
 
-```{{r grafica, fig.width = 8, fig.height = 4.8}}
-barplot(hi, names.arg = 0:max(y), col = "#86b6ef", border = "white", las = 1,
-        main = "Gráfica N° 1: {titulo_grafica}", xlab = "{eje}", ylab = "Porcentaje (%)")
+```{{r barras, fig.width = 8, fig.height = 5}}
+barplot(hi,
+        names.arg = 0:max(y),
+        main = "Gráfica N°1: Distribución porcentual de\\n{titulo_grafica}",
+        xlab = "{eje}",
+        ylab = "Porcentaje (%)",
+        col = "#86b6ef",
+        ylim = c(0, max(hi) * 1.15),                   # local: la escala llega al máximo de hi
+        las = 1,
+        cex.names = 0.8)
 ```
-{lgn}
-## 4. Conjetura del modelo
+
+## 6. Conjetura del modelo
 
 {conjetura}
 
-```{{r conjetura, fig.width = 8, fig.height = 4.8}}
+## 7. Parámetros
+
+```{{r parametros}}
 {param}
+```
+
+{param_texto}
+
+## 8. Realidad y modelo
+
+Se compara lo que pasó en la muestra (frecuencia observada, Fo) con lo que el modelo espera (Fe = P(X = x) · número de
+{unidades}). Para el chi-cuadrado cada clase debe esperar al menos 5 casos: los valores altos se juntan en una clase
+«o más».
+
+```{{r realidad, fig.width = 8, fig.height = 5}}
 valores <- 0:max(y)
-P <- {p_puntual}                                        # probabilidad de cada valor según el modelo
-P[length(P)] <- {p_cola}                                # el último valor acumula la cola ("o más")
+P <- {p_puntual}                                       # probabilidad de cada valor según el modelo
+P[length(P)] <- {p_cola}                               # el último valor acumula la cola ("o más")
 Fe <- P * length(y)                                    # frecuencia esperada
-# Para el chi-cuadrado cada clase debe esperar al menos 5 casos: los valores altos se juntan en una clase "o más"
 corte <- max(which(Fe >= 5))
 Fo2 <- c(Fo[1:(corte - 1)], sum(Fo[corte:length(Fo)]))
 Fe2 <- c(Fe[1:(corte - 1)], sum(Fe[corte:length(Fe)]))
 clase <- c(0:(corte - 2), paste0(corte - 1, " o más"))
-knitr::kable(data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2)), caption = "Tabla N° 2: frecuencias observadas y esperadas")
+realidad <- data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2))
+colnames(realidad) <- c("{nombre_x}", "Observada (Fo)", "Esperada (Fe)")
+
+{gt_realidad}
+
 barplot(rbind(Fo2, Fe2), beside = TRUE, names.arg = clase, col = c("#86b6ef", "#d95926"), border = "white", las = 1,
         ylim = c(0, max(Fo2, Fe2) * 1.2),
-        main = "Gráfica N° {n_graf_conj}: Datos vs modelo {modelo}", xlab = "{eje}", ylab = "Cantidad")
-legend("topright", c("observado (Fo)", "modelo (Fe)"), fill = c("#86b6ef", "#d95926"), bty = "n")
+        main = "Gráfica N°2: Realidad (Fo) y modelo {modelo} (Fe)", xlab = "{eje}", ylab = "Cantidad")
+legend("topright", c("realidad (Fo)", "modelo (Fe)"), fill = c("#86b6ef", "#d95926"), bty = "n")
 ```
 
-## 5. Test de aprobación
+## 9. Tests
 
-```{{r test, fig.width = 6, fig.height = 5}}
+**Test de Pearson**: correlación entre lo observado y lo esperado (cerca de 100 % = el modelo copia a la realidad).
+**Test de chi-cuadrado**: si χ² es menor que el umbral (95 % de confianza), se acepta el modelo.
+
+```{{r tests, fig.width = 6, fig.height = 5}}
 lim <- range(0, Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100)   # mismos ejes en x e y
 plot(Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100, pch = 19, col = "#3987e5", las = 1, xlim = lim, ylim = lim,
-     main = "Gráfica N° {n_graf_test}: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
+     main = "Gráfica N°3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
 abline(a = 0, b = 1, col = "#d95926", lwd = 2)
 
 pearson <- cor(Fo2, Fe2) * 100
-gl <- length(Fo2) - 1
-x2 <- sum((Fo2 - Fe2)^2 / Fe2)
-umbral <- qchisq(0.95, gl)
+gl <- length(Fo2) - 1                                  # grados de libertad
+x2 <- sum((Fo2 - Fe2)^2 / Fe2)                         # chi-cuadrado
+umbral <- qchisq(0.95, gl)                             # valor crítico al 95 %
 resultado <- ifelse(x2 < umbral, "se acepta el modelo", "se rechaza el modelo")
-knitr::kable(data.frame(Variable = "{variable_y}", Pearson = round(pearson, 2), Chi_cuadrado = round(x2, 2),
-                        Umbral = round(umbral, 2), Resultado = resultado),
-             caption = "Tabla N° 3: pruebas de bondad de ajuste")
+tests <- data.frame(Variable = "{variable_y}", Pearson = round(pearson, 2), Chi_cuadrado = round(x2, 2),
+                    Umbral = round(umbral, 2), Resultado = resultado)
+
+{gt_tests}
 ```
 
-El chi-cuadrado (`r round(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r round(umbral, 2)`):
-`r resultado`. La correlación entre lo observado y lo esperado es de `r round(pearson, 1)` %.
+El chi-cuadrado (`r f(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r f(umbral, 2)`):
+`r resultado`. La correlación entre lo observado y lo esperado es de `r f(pearson, 1)` %.
 
-## 6. Estimación de probabilidades
+## 10. Calcular probabilidades
 
 **{pregunta1}**
 
 ```{{r prob1, fig.width = 8, fig.height = 4.5}}
 p1 <- {p1}
-p1 * 100
-vp <- 0:{max_vp}                                       # valores posibles que se dibujan
+p1 * 100                                               # en %
+vp <- 0:{max_vp}                                       # valores que se dibujan
 Pp <- {p_grafica}
 barplot(Pp * 100, names.arg = vp, las = 1, border = "white", col = ifelse(vp {marca1}, "#d95926", "gray75"),
-        main = "Gráfica N° {n_graf_p}: {titulo_p1}", xlab = "{eje}", ylab = "Probabilidad (%)")
+        main = "Gráfica N°4: {titulo_p1}", xlab = "{eje}", ylab = "Probabilidad (%)")
 legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.1)
 ```
 
@@ -423,8 +511,21 @@ legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.
 ```{{r prob2}}
 {p2}
 ```
+{lgn}
+## 11. Indicadores
 
-## 7. Intervalos de confianza
+En inferencial los indicadores salen del modelo: la **esperanza** E(X) (el promedio que se espera a la larga) y la
+**varianza** V(X). Se comparan con la media y la varianza de la muestra.
+
+```{{r indicadores}}
+{indicadores}
+indicadores <- data.frame(Indicador = c("Esperanza E(X)", "Varianza V(X)", "Desviación estándar"),
+                          Formula = c("{formula_e}", "{formula_v}", "raíz de V(X)"),
+                          Modelo = round(c(EX, VX, sqrt(VX)), 4),
+                          Muestra = round(c(mean(y), var(y), sd(y)), 4))
+
+{gt_indicadores}
+```
 
 {ic_texto}
 
@@ -432,8 +533,8 @@ legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.
 {ic}
 ```
 
-**Validación con el marco muestral.** La proporción en toda la base (el marco del que se sorteó la muestra) sí se
-puede calcular: ¿el intervalo de la muestra la contiene? Es una prueba del método, no la proporción de la población.
+**Comprobación con el marco muestral.** En el dataset completo (el marco del que se sorteó la muestra) la proporción sí se
+puede calcular: ¿el intervalo de la muestra la contiene?
 
 ```{{r comprobacion}}
 if (!file.exists("data/earthchem_limpio.csv.gz")) {{
@@ -446,12 +547,13 @@ p_marco <- mean(todos == "{categoria}")
 c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
 ```
 
-## 8. Conclusión
+## 12. Conclusión
 
-{conclusion} El modelo pasa el test (chi-cuadrado `r round(x2, 2)` < umbral `r round(umbral, 2)`; Pearson
-`r round(pearson, 1)` %). Con el 95 % de confianza, la proporción poblacional de {exito_texto} está entre
-`r round(IC[["inferior"]] * 100, 2)` % y `r round(IC[["superior"]] * 100, 2)` %, y la proporción del marco muestral
-(`r round(p_marco * 100, 2)` %, todo el dataset) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
+{conclusion} El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; Pearson
+`r f(pearson, 1)` %) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
+muestra. Con el 95 % de confianza, la proporción de {exito_texto} está entre `r f(IC[["inferior"]] * 100, 2)` % y
+`r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %)
+`r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
 '''
 
 IC_PROPORCION = '''p_m <- mean(exito)                                     # proporción en la muestra
@@ -474,91 +576,133 @@ legend("topright", c("proporción acumulada", "proporción final de la muestra")
 ```
 '''
 
+ALTERACION = ('x <- muestra[["Alteration Grade"]]                   # grado de alteración, guardado como código 0-5\n'
+              'x <- x[!is.na(x)]                                      # quita vacíos (en el orden del sorteo)\n'
+              'x <- as.character(factor(x, levels = 0:5,              # códigos -> nombres en español\n'
+              '                         labels = c("fresca", "leve", "moderada", "extensa", "casi total", "total")))')
+CLASE_SIO2 = ('x <- as.character(muestra[["SiO2 Class"]])\n'
+              'x <- x[!is.na(x) & x != ""]                            # quita vacíos (en el orden del sorteo)\n'
+              'x <- recode(x, "ultrabasica" = "ultrabásica", "basica" = "básica",   # nombres en español\n'
+              '            "intermedia" = "intermedia", "acida" = "ácida")')
+
+LOTES = ("lote <- {n}                                            # porciones de roca por lote\n"
+         "B <- floor(length(exito) / lote)                       # número de lotes\n"
+         "grupo <- rep(1:B, each = lote)                         # a qué lote va cada porción de roca\n"
+         "y <- as.vector(tapply(exito[1:(B * lote)], grupo, sum))  # X = éxitos en cada lote")
+
 DISCRETAS = [
-    dict(nombre="inf_01_binomial_ambiente", col="Tectonic Group", categoria="margen convergente", tipo="nominal",
-         titulo="Inferencia de una variable nominal (ambiente tectónico): modelo binomial", modelo="binomial",
-         exito_texto="porciones de roca de margen convergente",
-         explicacion="Variable **nominal**: ambiente tectónico agrupado. Cada porción de roca es un ensayo con dos resultados: "
-                     "es de **margen convergente** (éxito) o no. La muestra se reparte, en el orden del sorteo, en lotes de "
-                     "10 porciones de roca y se cuenta cuántas de margen convergente hay en cada lote: ese conteo (0 a 10) es la "
-                     "variable aleatoria X.",
-         construir="lote <- 10\nB <- floor(length(exito) / lote)                      # número de lotes\n"
-                   "grupo <- rep(1:B, each = lote)                         # a qué lote va cada porción de roca\n"
-                   "y <- as.vector(tapply(exito[1:(B * lote)], grupo, sum))  # éxitos en cada lote",
-         variable_y="X = porciones de roca de margen convergente en un lote de 10", titulo_grafica="Margen convergente en lotes de 10 porciones de roca",
-         eje="Porciones de roca de margen convergente en el lote", lgn=LGN,
-         conjetura="X cuenta éxitos en un número fijo de ensayos independientes (n = 10) con la misma probabilidad p: es "
-                   "el **modelo binomial**. p se estima con la proporción de éxitos.",
-         param="n_ensayos <- lote\np <- mean(y) / n_ensayos                               # probabilidad de éxito estimada\np",
-         p_puntual="dbinom(valores, n_ensayos, p)", max_vp=10, p_cola="1 - pbinom(max(y) - 1, n_ensayos, p)",
-         n_graf_conj=3, n_graf_test=4, n_graf_p=5,
-         pregunta1="En un lote de 10 porciones de roca tomadas al azar, ¿cuál es la probabilidad de que haya 3 o más de margen convergente?",
-         p1="1 - pbinom(2, n_ensayos, p)", marca1=">= 3", titulo_p1="P(X ≥ 3) en un lote de 10",
-         pregunta2="Si se revisan 50 lotes de 10, ¿en cuántos no habría ninguna porción de roca de margen convergente?",
+    dict(nombre="inf_01_binomial_ambiente", col="Alteration Grade", categoria="0", tipo="ordinal", modelo="binomial",
+         titulo="Inferencia de una variable ordinal (grado de alteración): modelo binomial",
+         exito_cat="fresca", exito_texto="porciones de roca frescas",
+         seleccion_texto="Variable **ordinal**: grado de alteración (fresca < leve < moderada < extensa < casi total < total). "
+                         "Cada porción de roca es un ensayo con dos resultados: está **fresca** (éxito) o no.",
+         seleccion=ALTERACION, unidad="lote", unidades="lotes",
+         conteo_texto="La muestra se reparte, en el orden del sorteo, en lotes de 5 porciones de roca y se cuenta cuántas "
+                      "frescas hay en cada lote. Ese conteo es la variable aleatoria **X** (discreta, de 0 a 5).",
+         construir=LOTES.format(n=5), nombre_x="X (frescas en el lote)",
+         variable_y="X = porciones de roca frescas en un lote de 5", titulo_grafica="porciones de roca frescas en lotes de 5",
+         eje="Porciones de roca frescas en el lote",
+         conjetura="**Apariencia:** la gráfica empieza baja en 0, sube hasta un máximo en 3 y vuelve a bajar en 5, casi "
+                   "simétrica alrededor de 2,5. **Cuándo se aplica:** X cuenta los éxitos en un número fijo de ensayos (n = 5) "
+                   "independientes y con la misma probabilidad p. Por las dos cosas se conjetura el **modelo binomial**.",
+         param="n_ensayos <- lote                                     # ensayos por lote\n"
+               "p <- mean(y) / n_ensayos                               # probabilidad de éxito estimada\n"
+               "c(n = n_ensayos, p = p)",
+         param_texto="El modelo binomial tiene dos parámetros: n, el número de ensayos (5), y p, la probabilidad de que una "
+                     "porción de roca esté fresca, que se estima con la proporción de la muestra.",
+         p_puntual="dbinom(valores, n_ensayos, p)", p_cola="1 - pbinom(max(y) - 1, n_ensayos, p)", max_vp=5,
+         pregunta1="En un lote de 5 porciones de roca tomadas al azar, ¿cuál es la probabilidad de que 4 o más estén frescas?",
+         p1="1 - pbinom(3, n_ensayos, p)", marca1=">= 4", titulo_p1="P(X ≥ 4) en un lote de 5",
+         pregunta2="Si se revisan 50 lotes de 5, ¿en cuántos no habría ninguna porción de roca fresca?",
          p2="p0 <- dbinom(0, n_ensayos, p)\nc(probabilidad = p0 * 100, lotes_esperados_de_50 = p0 * 50)",
-         ic_texto="Intervalo de confianza del 95 % para la **proporción poblacional** de porciones de roca de margen convergente, "
-                  "con la aproximación normal (n grande): p ± z·√(p(1 − p)/n).",
-         ic=IC_PROPORCION, parametros='paste0("n = 10; p = ", round(p, 3))',
-         conclusion="El número de porciones de roca de margen convergente en un lote de 10 sigue un **modelo binomial** con "
-                    "n = 10 y p = `r round(p, 3)`."),
-    dict(nombre="inf_02_geometrica_ultrabasica", col="SiO2 Class", categoria="ultrabasica", tipo="ordinal",
-         titulo="Inferencia de una variable ordinal (clase según SiO2): modelo geométrico", modelo="geométrico",
-         exito_texto="rocas ultrabásicas",
-         explicacion="Variable **ordinal**: clase según SiO2 (ultrabásica < básica < intermedia < ácida). Se recorren los "
-                     "porciones de roca en el orden del sorteo y se cuenta cuántas **no** son ultrabásicas antes de encontrar una "
-                     "ultrabásico (el éxito). Ese número de fracasos es la variable aleatoria X.",
+         indicadores="EX <- n_ensayos * p                                   # esperanza del modelo binomial\n"
+                     "VX <- n_ensayos * p * (1 - p)                         # varianza del modelo binomial",
+         formula_e="n · p", formula_v="n · p · (1 − p)",
+         ic_texto="Intervalo de confianza del 95 % para la **proporción poblacional** de porciones de roca frescas (la p del "
+                  "modelo), con la aproximación normal: p ± z·√(p(1 − p)/n).",
+         parametros='paste0("n = 5; p = ", round(p, 3))',
+         conclusion="El número de porciones de roca frescas en un lote de 5 sigue un **modelo binomial** con n = 5 y "
+                    "p = `r f(p, 3)`."),
+    dict(nombre="inf_02_geometrica_ultrabasica", col="SiO2 Class", categoria="ultrabasica", tipo="ordinal", modelo="geométrico",
+         titulo="Inferencia de una variable ordinal (clase según SiO2): modelo geométrico",
+         exito_cat="ultrabásica", exito_texto="rocas ultrabásicas",
+         seleccion_texto="Variable **ordinal**: clase según SiO2 (ultrabásica < básica < intermedia < ácida). El éxito es "
+                         "encontrar una roca **ultrabásica**.",
+         seleccion=CLASE_SIO2, unidad="búsqueda", unidades="búsquedas",
+         conteo_texto="Se recorren las porciones de roca en el orden del sorteo y se cuenta cuántas **no** son ultrabásicas "
+                      "antes de encontrar una. Ese número de fracasos es la variable aleatoria **X** (discreta: 0, 1, 2, …).",
          construir="posicion <- which(exito)                               # dónde aparece cada ultrabásica\n"
-                   "y <- diff(c(0, posicion)) - 1                          # fracasos antes de cada éxito",
-         variable_y="X = porciones de roca antes de la primera ultrabásica", titulo_grafica="Porciones de roca revisadas antes de una ultrabásica",
-         eje="Análisis antes de la primera ultrabásica", lgn="",
-         conjetura="X cuenta los fracasos antes del primer éxito, en ensayos independientes con la misma probabilidad p: "
-                   "es el **modelo geométrico**. p se estima como 1 / (media + 1).",
+                   "y <- diff(c(0, posicion)) - 1                          # X = fracasos antes de cada éxito",
+         nombre_x="X (fracasos antes del éxito)",
+         variable_y="X = porciones de roca antes de la primera ultrabásica", titulo_grafica="porciones de roca revisadas antes de una ultrabásica",
+         eje="Porciones de roca antes de la primera ultrabásica",
+         conjetura="**Apariencia:** la gráfica empieza alta en 0 y baja poco a poco: cada valor es menos probable que el "
+                   "anterior y no es simétrica. **Cuándo se aplica:** X cuenta los fracasos antes del primer éxito, en "
+                   "ensayos independientes con la misma probabilidad p. Por las dos cosas se conjetura el **modelo geométrico**.",
          param="p <- 1 / (mean(y) + 1)                                 # probabilidad de éxito estimada\np",
-         p_puntual="dgeom(valores, p)", max_vp=15, p_cola="1 - pgeom(max(y) - 1, p)",
-         n_graf_conj=2, n_graf_test=3, n_graf_p=4,
+         param_texto="El modelo geométrico tiene un solo parámetro: p, la probabilidad de que una porción de roca sea "
+                     "ultrabásica. Se estima como 1 / (media de X + 1).",
+         p_puntual="dgeom(valores, p)", p_cola="1 - pgeom(max(y) - 1, p)", max_vp=15,
          pregunta1="¿Cuál es la probabilidad de encontrar la primera roca ultrabásica antes de revisar 5 porciones de roca (X ≤ 4)?",
          p1="pgeom(4, p)", marca1="<= 4", titulo_p1="P(X ≤ 4)",
          pregunta2="En promedio, ¿cuántas porciones de roca hay que revisar para encontrar una ultrabásica?",
-         p2="c(fracasos_esperados = (1 - p) / p, analisis_a_revisar = 1 / p)",
+         p2="c(fracasos_esperados = (1 - p) / p, porciones_a_revisar = 1 / p)",
+         indicadores="EX <- (1 - p) / p                                     # esperanza del modelo geométrico\n"
+                     "VX <- (1 - p) / p^2                                   # varianza del modelo geométrico",
+         formula_e="(1 − p) / p", formula_v="(1 − p) / p²",
          ic_texto="Intervalo de confianza del 95 % para la **proporción poblacional** de rocas ultrabásicas (la p del "
                   "modelo), con la aproximación normal: p ± z·√(p(1 − p)/n).",
-         ic=IC_PROPORCION, parametros='paste0("p = ", round(p, 3))',
+         parametros='paste0("p = ", round(p, 3))',
          conclusion="El número de porciones de roca antes de encontrar una ultrabásica sigue un **modelo geométrico** con "
-                    "p = `r round(p, 3)`: en promedio hay que revisar `r round(1 / p, 1)` porciones de roca."),
-    dict(nombre="inf_03_poisson_intermedias", col="Sample Type", categoria="igneous:volcanic:intermediate", tipo="discreta",
-         titulo="Inferencia de una variable discreta (conteo de andesitas): modelo de Poisson", modelo="Poisson",
-         exito_texto="rocas volcánicas intermedias",
-         explicacion="Variable **discreta**: el número de rocas volcánicas intermedias (andesitas) en un lote de 30 "
-                     "porciones de roca. Es un conteo de un evento poco frecuente (cerca del 6 % de las rocas). Antes se probó "
-                     "con N Analytes (número de analitos) y **no sirvió**: su varianza (122) es once veces su media (10,8) "
-                     "y el modelo de Poisson exige que sean iguales; el chi-cuadrado salió miles de veces mayor que el umbral.",
-         construir="lote <- 30\nB <- floor(length(exito) / lote)\n"
-                   "grupo <- rep(1:B, each = lote)\n"
-                   "y <- as.vector(tapply(exito[1:(B * lote)], grupo, sum))  # andesitas en cada lote de 30\n"
-                   "c(media = mean(y), varianza = var(y))                  # en Poisson deben ser parecidas",
-         variable_y="X = rocas intermedias en un lote de 30", titulo_grafica="Rocas volcánicas intermedias en lotes de 30 porciones de roca",
-         eje="Rocas intermedias en el lote", lgn="",
-         conjetura="X cuenta un evento raro en un lote grande y su media y varianza son parecidas: es el **modelo de "
-                   "Poisson**. λ se estima con la media.",
-         param="lambda <- mean(y)                                     # promedio de andesitas por lote\nlambda",
-         p_puntual="dpois(valores, lambda)", max_vp=8, p_cola="1 - ppois(max(y) - 1, lambda)",
-         n_graf_conj=2, n_graf_test=3, n_graf_p=4,
-         pregunta1="En un lote de 30 porciones de roca, ¿cuál es la probabilidad de que no haya ninguna roca intermedia?",
-         p1="dpois(0, lambda)", marca1="== 0", titulo_p1="P(X = 0) en un lote de 30",
-         pregunta2="En 50 lotes de 30 porciones de roca, ¿en cuántos habría 3 o más rocas intermedias?",
+                    "p = `r f(p, 3)`: en promedio hay que revisar `r f(1 / p, 1)` porciones de roca."),
+    dict(nombre="inf_03_poisson_intermedias", col="SiO2 Class", categoria="intermedia", tipo="ordinal", modelo="Poisson",
+         titulo="Inferencia de una variable ordinal (clase según SiO2): modelo de Poisson",
+         exito_cat="intermedia", exito_texto="rocas intermedias",
+         seleccion_texto="Variable **ordinal**: clase según SiO2 (ultrabásica < básica < intermedia < ácida). Se cuenta un "
+                         "evento poco frecuente: que la porción de roca sea **intermedia** (52 a 63 % de SiO2).",
+         seleccion=CLASE_SIO2, unidad="lote", unidades="lotes",
+         conteo_texto="La muestra se reparte, en el orden del sorteo, en lotes de 10 porciones de roca y se cuenta cuántas "
+                      "intermedias hay en cada lote. Ese conteo es la variable aleatoria **X** (discreta: 0, 1, 2, …). "
+                      "Antes se probó con N Analytes (número de analitos) y **no sirvió**: su varianza (122) es once veces su "
+                      "media (10,8) y el modelo de Poisson exige que sean parecidas.",
+         construir=LOTES.format(n=10) + "\nc(media = mean(y), varianza = var(y))                  # en Poisson deben ser parecidas",
+         nombre_x="X (intermedias en el lote)",
+         variable_y="X = rocas intermedias en un lote de 10", titulo_grafica="rocas intermedias en lotes de 10",
+         eje="Rocas intermedias en el lote",
+         conjetura="**Apariencia:** la gráfica tiene su máximo en 1 (cerca del promedio de 1,5 por lote) y baja hacia los "
+                   "valores altos con una cola larga a la derecha: no es simétrica. **Cuándo se aplica:** X cuenta las veces que ocurre un evento poco frecuente en un lote, y su "
+                   "media y su varianza son parecidas. Por las dos cosas se conjetura el **modelo de Poisson**.",
+         param="lambda <- mean(y)                                     # promedio de intermedias por lote\nlambda",
+         param_texto="El modelo de Poisson tiene un solo parámetro: λ, el promedio de rocas intermedias por lote, que se "
+                     "estima con la media de X.",
+         p_puntual="dpois(valores, lambda)", p_cola="1 - ppois(max(y) - 1, lambda)", max_vp=6,
+         pregunta1="En un lote de 10 porciones de roca, ¿cuál es la probabilidad de que no haya ninguna roca intermedia?",
+         p1="dpois(0, lambda)", marca1="== 0", titulo_p1="P(X = 0) en un lote de 10",
+         pregunta2="En 50 lotes de 10 porciones de roca, ¿en cuántos habría 3 o más rocas intermedias?",
          p2="p3 <- 1 - ppois(2, lambda)\nc(probabilidad = p3 * 100, lotes_esperados_de_50 = p3 * 50)",
-         ic_texto="Intervalo de confianza del 95 % para la **proporción poblacional** de rocas intermedias "
-                  "(λ / 30), con la aproximación normal.",
-         ic=IC_PROPORCION, parametros='paste0("lambda = ", round(lambda, 3))',
-         conclusion="El número de rocas volcánicas intermedias en un lote de 30 porciones de roca sigue un **modelo de Poisson** "
-                    "con λ = `r round(lambda, 2)`."),
+         indicadores="EX <- lambda                                          # esperanza del modelo de Poisson\n"
+                     "VX <- lambda                                          # en Poisson la varianza es igual a la esperanza",
+         formula_e="λ", formula_v="λ",
+         ic_texto="Intervalo de confianza del 95 % para la **proporción poblacional** de rocas intermedias (λ / 10), con "
+                  "la aproximación normal.",
+         parametros='paste0("lambda = ", round(lambda, 3))',
+         conclusion="El número de rocas intermedias en un lote de 10 porciones de roca sigue un **modelo de Poisson** con "
+                    "λ = `r f(lambda, 2)`."),
 ]
+
+LGN5 = LGN.replace("Gráfica N° 2: Ley de los grandes números", "Gráfica N°5: Ley de los grandes números").replace("ylim = c(0, 0.6)", "ylim = c(0, 1)")
 
 
 def discreta(c):
-    cuerpo = DISCRETA.format(**c, url=URL, p_grafica=c["p_puntual"].replace("valores", "vp"))
-    return (CABECERA.format(titulo=c["titulo"], autores=AUTORES, url=URL) + cuerpo
-            + GUARDAR.format(nombre=c["nombre"], etiqueta=c["variable_y"], tipo=c["tipo"], modelo=c["modelo"],
+    from rpubs import gt
+    tablas = dict(gt_tdf=gt("TDF_suma", 1, f"Distribución de {c['variable_y']}"),
+                  gt_realidad=gt("realidad", 2, "Frecuencias observadas y esperadas"),
+                  gt_tests=gt("tests", 3, "Pruebas de bondad de ajuste"),
+                  gt_indicadores=gt("indicadores", 4, f"Indicadores del modelo {c['modelo']} y de la muestra"))
+    cuerpo = DISCRETA.format(**c, **tablas, url=URL, p_grafica=c["p_puntual"].replace("valores", "vp"),
+                             lgn=LGN5 if c["modelo"] == "binomial" else "", ic=IC_PROPORCION)
+    return (CABECERA_DISCRETA.format(titulo=c["titulo"], autores=AUTORES, url=URL) + cuerpo
+            + GUARDAR.format(nombre=c["nombre"], etiqueta=c["variable_y"], tipo="discreta", modelo=c["modelo"],
                              parametros=c["parametros"], n_resumen="length(y)",
                              ic_texto='paste0("[", round(IC[["inferior"]] * 100, 2), " % ; ", round(IC[["superior"]] * 100, 2), " %]")',
                              real="round(p_marco * 100, 2)"))
@@ -577,7 +721,8 @@ def main():
     script = RMD / "_render.R"
     script.write_text(codigo, encoding="utf-8")
     try:
-        subprocess.run([RSCRIPT, str(script), *solo], cwd=RAIZ, check=True)
+        for i in range(0, len(solo), 3):   # de a 3: con muchos seguidos R se cae (segfault)
+            subprocess.run([RSCRIPT, str(script), *solo[i:i + 3]], cwd=RAIZ, check=True)
     finally:
         script.unlink()
     for nombre in solo:

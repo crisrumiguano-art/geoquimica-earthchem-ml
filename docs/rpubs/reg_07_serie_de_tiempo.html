@@ -1601,7 +1601,7 @@ ningún valor que falte.</p>
 <div id="la-serie" class="section level2">
 <h2>2. La serie</h2>
 <p>Cantidad de análisis de la base publicados cada año, de 1965 a 2024
-(2025 está incompleto porque la base se descargó en octubre de 2026 y
+(2025 está incompleto porque el dataset se descargó en octubre de 2026 y
 las publicaciones tardan en cargarse).</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>anio <span class="ot">&lt;-</span> dataset[[<span class="st">&quot;Publication Year&quot;</span>]]</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>conteo <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="fu">factor</span>(anio, <span class="at">levels =</span> <span class="dv">1965</span><span class="sc">:</span><span class="dv">2024</span>))</span>

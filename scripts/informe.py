@@ -180,7 +180,7 @@ def guia_equipo(I, df):
         ["Estadística descriptiva (tablas y gráficas)", WEB + "descriptiva/"],
         ["Tabla de variables (dominio, rango, etc.)", WEB + "descriptiva/#variables  ·  data/tabla_variables.xlsx"],
         ["Este informe (PDF y Word)", WEB + "informe_proyecto.pdf  ·  " + WEB + "informe_proyecto.docx"],
-        ["Base limpia (159.760 × 75)", "data/earthchem_limpio.csv.gz en el repositorio"],
+        ["Dataset limpio (159.760 × 75)", "data/earthchem_limpio.csv.gz en el repositorio"],
         ["Mapa en QGIS", "data/gis/mapa_ubicacion.qgz (abrir junto con mapa_ubicacion.gpkg)"],
         ["Código en R", "carpeta R/ del repositorio"],
         ["Repositorio (todo el código)", REPO],
@@ -216,8 +216,8 @@ def guia_equipo(I, df):
     I.h("Cinco ideas clave para la exposición", 2)
     I.lista([
         (("La muestra no es aleatoria. ", "b"), "PetDB reúne lo que los investigadores decidieron estudiar durante casi un siglo, "
-         "con más rocas del fondo del mar que de los continentes. Por eso la inferencia usa una muestra aleatoria sorteada de la "
-         "base, que es el marco muestral."),
+         "con más rocas del fondo del mar que de los continentes. Por eso la inferencia usa una muestra aleatoria sorteada del "
+         "dataset, que es el marco muestral."),
         (("Una celda vacía significa «no se midió», no cero. ", "b"), "Por eso cada análisis usa solo las filas que tienen "
          "medidas las variables de ese análisis, y siempre se informa cuántas son (n)."),
         (("La agrupación por defecto no servía. ", "b"), "Con Sturges sobre el rango completo, el 99,9 % del cromo caía en un solo "
@@ -228,7 +228,7 @@ def guia_equipo(I, df):
          "cromo: basaltos y rocas ultramáficas."),
     ], numerada=True)
     I.h("Cómo trabajar con los archivos en tu computadora", 2)
-    I.p(("Ver la base en Excel. ", "b"), "Descarga data/earthchem_limpio.csv.gz desde la página Datos, descomprímela con 7-Zip y "
+    I.p(("Ver el dataset en Excel. ", "b"), "Descarga data/earthchem_limpio.csv.gz desde la página Datos, descomprímela con 7-Zip y "
         "en Excel usa Datos › Desde texto/CSV, con origen UTF-8 y, en Transformar datos, configuración regional Inglés "
         "(Estados Unidos) para que el punto sea el separador decimal.")
     I.p(("Correr los scripts de R. ", "b"), "Instala R (4.4 o más nuevo) y RStudio. En GitHub, en el repositorio, usa Code › "
@@ -267,8 +267,8 @@ def parte_base(I, df):
     reciente = (df["Publication Year"] >= 2000).mean()
 
     I.h("Parte I. El dataset", 1)
-    I.h("1. Qué es esta base", 2)
-    I.p(f"La base reúne {miles(n)} análisis químicos de rocas tomados de muestras recolectadas en todo el mundo. Cada "
+    I.h("1. Qué es este dataset", 2)
+    I.p(f"El dataset reúne {miles(n)} análisis químicos de rocas tomados de muestras recolectadas en todo el mundo. Cada "
         "fila corresponde al análisis de una muestra de ", ("roca total", "i"), ", es decir, de la roca molida y medida en "
         "conjunto, no de un mineral en particular. Para cada muestra se informa su composición en elementos mayores "
         "(sílice, aluminio, magnesio, calcio, sodio, potasio y otros, expresados como óxidos en porcentaje en peso), en "
@@ -314,7 +314,7 @@ def parte_base(I, df):
     ], numerada=True)
 
     I.h("4. Variables", 2)
-    I.p(f"La base final tiene {miles(n)} filas y {ncol} columnas, con todos los tipos de variable que se usan en estadística:")
+    I.p(f"El dataset final tiene {miles(n)} filas y {ncol} columnas, con todos los tipos de variable que se usan en estadística:")
     I.tabla([
         ["Tipo", "Variables", "Comentario"],
         ["Nominales", "Sample Type, Sample SubType, Tectonic Setting, Tectonic Group, Geographic Features, Rock Texture, "
@@ -340,22 +340,22 @@ def parte_base(I, df):
     I.p("La idea es la misma que con las funciones en matemáticas. El ", ("dominio", "b"), " son todos los valores que la "
         "variable podría tomar en teoría, por cómo es la variable. El ", ("rango", "b"), " son los valores que tomó de verdad en "
         "nuestros datos. Por ejemplo, una concentración en wt% puede ser cualquier número real de 0 a 100 (dominio), "
-        "pero en esta base el SiO2 va de 0,0011 % a 98,9 % (rango).")
+        "pero en este dataset el SiO2 va de 0,0011 % a 98,9 % (rango).")
     vars_ = {v["Variable"]: v for v in json.loads((RAIZ / "docs" / "data" / "variables.json").read_text(encoding="utf-8"))}
     I.tabla([["Variable", "Dominio", "Rango"]] + [
         [c, vars_[c]["Dominio"], vars_[c]["Rango"]]
         for c in ("SiO2 (wt%)", "Publication Year", "Alteration Grade", "Sample Type") if c in vars_
     ], [3.4, 6.2, 6.7])
-    I.p("En las variables cualitativas el rango son las categorías que aparecen en la base; cuando son pocas se enumeran y "
+    I.p("En las variables cualitativas el rango son las categorías que aparecen en el dataset; cuando son pocas se enumeran y "
         "cuando son muchas se indica cuántas hay y cuáles son las más frecuentes.")
 
     I.h("5. Requisitos del trabajo", 2)
-    I.tabla([["Requisito", "Exigido", "Base"], ["Filas", "al menos 10.000", miles(n)], ["Columnas", "al menos 30", str(ncol)],
+    I.tabla([["Requisito", "Exigido", "Dataset"], ["Filas", "al menos 10.000", miles(n)], ["Columnas", "al menos 30", str(ncol)],
              ["Tipos de variables", "nominales, ordinales, discretas y continuas", "todos presentes"]], [5, 6, 5.3])
 
     I.h("6. Limitaciones que conviene conocer", 2)
-    I.p(("No todas las muestras tienen todas las mediciones. ", "b"), f"Cada artículo midió lo que necesitaba, así que la "
-        f"base tiene muchos huecos: solo {miles(completos)} filas ({completos / n:.0%}) tienen completos los seis óxidos "
+    I.p(("No todas las muestras tienen todas las mediciones. ", "b"), f"Cada artículo midió lo que necesitaba, así que el "
+        f"dataset tiene muchos huecos: solo {miles(completos)} filas ({completos / n:.0%}) tienen completos los seis óxidos "
         "principales, y las tierras raras aparecen en una de cada cinco filas. Una celda vacía significa que el valor no "
         "se midió; conviene filtrar las filas completas para cada análisis en lugar de rellenar huecos sin criterio.")
     I.p(("Falta el TiO2. ", "b"), "El óxido de titanio prácticamente no vino en la exportación (cuatro valores). Si el "
@@ -365,11 +365,11 @@ def parte_base(I, df):
     I.p(("Sesgos de origen. ", "b"), f"Hay muchos más basaltos de fondo oceánico que rocas continentales y los métodos de "
         f"laboratorio cambiaron en casi un siglo. El ambiente más frecuente, {tec.index[0].lower()}, reúne "
         f"{miles(int(tec.iloc[0]))} muestras, mientras otros tienen apenas decenas. La muestra no es probabilística: la "
-        "inferencia (Unidad 2) se hace con la muestra aleatoria simple sorteada de la base en la Lección 3, y la base es el "
+        "inferencia (Unidad 2) se hace con la muestra aleatoria simple sorteada del dataset en la Lección 3, y el dataset es el "
         "marco muestral.")
 
     I.h("7. Acceso y cita", 2)
-    I.p("La base limpia está en ", ("data/earthchem_limpio.csv.gz", "c"), " (CSV comprimido, 26 MB). Para abrirla en Excel: "
+    I.p("El dataset limpio está en ", ("data/earthchem_limpio.csv.gz", "c"), " (CSV comprimido, 26 MB). Para abrirla en Excel: "
         "descomprimir (por ejemplo con 7-Zip) e importar desde Datos › Desde texto/CSV con codificación UTF-8 y configuración "
         "regional Inglés (Estados Unidos), para que el punto se lea como separador decimal. En R o Python se lee directo.")
     I.p("Cita sugerida: ", ("Datos descargados de EarthChem PetDB / Astromaterials Data Synthesis (https://search.astromat.org/) "
@@ -384,13 +384,13 @@ def parte_descriptiva(I, df):
         "límites, marca de clase y acumuladas ascendentes y descendentes; histograma con polígono de frecuencias, ojiva y diagrama de caja; e "
         "indicadores de posición, dispersión y forma. Los resultados completos están en la página web.")
     I.h("8. Por qué no sirvió la agrupación por defecto", 2)
-    I.p("Las plantillas calculan k por Sturges (k = 1 + 3,3 log n) y la amplitud como a = R / k. En esta base el recorrido "
+    I.p("Las plantillas calculan k por Sturges (k = 1 + 3,3 log n) y la amplitud como a = R / k. En este dataset el recorrido "
         "está dominado por unos pocos valores extremos: el cromo va de 0,002 a 295.000 ppm, cada intervalo mide 18.437 ppm "
         "y el primero se queda con el 99,9 % de los datos. Las reglas √n y 2√n dan más de 190 intervalos.")
     I.imagen(RAIZ / "docs" / "img" / "r" / "Cr_agrupacion.png", 16, "Cromo: agrupación por defecto (izquierda) frente a la corregida en log10 (derecha).")
     I.h("9. Outliers: otras rocas, no errores", 2)
     I.p("La regla intercuartílica marca entre el 8 y el 17 % de los datos, y casi todos son rocas reales: tefras y rocas "
-        "ácidas en la sílice, peridotitas en el magnesio, cromititas en el cromo. La base mezcla poblaciones, y la regla "
+        "ácidas en la sílice, peridotitas en el magnesio, cromititas en el cromo. El dataset mezcla poblaciones, y la regla "
         "supone una sola. Por eso no se elimina ningún dato. La TDF corregida usa intervalos de Sturges sobre el rango "
         "típico (los límites intercuartílicos), con amplitud redonda, y dos clases abiertas para los extremos. El error de "
         "agrupación (media y desviación agrupadas frente a datos totales) queda por debajo del 5 % en todos los casos. Los "
@@ -438,13 +438,30 @@ def parte_unidades_2a4(I):
     I.h("Parte III. Estadística inferencial", 1)
     I.h("11. Población, marco muestral y muestra", 2)
     I.p("La población (U) son todas las porciones de roca de la corteza y del manto superior de la Tierra: es infinita y "
-        "nunca se conoce. La base EarthChem PetDB (159 760 porciones de roca) es el marco muestral: la lista de la que, en la "
+        "nunca se conoce. El dataset EarthChem PetDB (159 760 porciones de roca) es el marco muestral: la lista de la que, en la "
         "Lección 3, se sorteó una muestra aleatoria simple de 1 061 porciones de roca (semilla 2026). La inferencia se hace "
-        "con esa muestra, porque con la base entera el chi-cuadrado rechaza cualquier modelo por diferencias mínimas, y "
+        "con esa muestra, porque con el dataset entero el chi-cuadrado rechaza cualquier modelo por diferencias mínimas, y "
         "porque los modelos de probabilidad suponen sorteos independientes. Las conclusiones valen, en rigor, para la "
-        "población que representa la base, con su sesgo hacia las rocas oceánicas.")
+        "población que representa el dataset, con su sesgo hacia las rocas oceánicas.")
     I.h("12. Modelos de probabilidad", 2)
-    I.p("Cada modelo sigue los pasos de la plantilla del curso: tabla y gráfica de la distribución, conjetura del modelo, "
+    I.p("Los modelos discretos se aplican a variables ordinales o discretas y siguen los pasos que dio el docente: "
+        "0 librerías, 1 cargando los datos, 2 selección de la variable, 3 conteo, 4 TDF, 5 diagrama de barras hi% (local), "
+        "6 conjetura (según la apariencia de la gráfica), 7 parámetros, 8 realidad y modelo, 9 tests (Pearson y "
+        "chi-cuadrado al 95 %), 10 cálculo de probabilidades, 11 indicadores (E(X) y V(X) del modelo, e intervalo de "
+        "confianza) y 12 conclusión. La tabla resume los modelos discretos con un ejemplo del proyecto:")
+    I.tabla([["Modelo", "Cuándo se aplica", "Representación", "Función de probabilidad", "Apariencia", "Indicadores", "Ejemplo"],
+             ["Uniforme", "todos los valores con la misma probabilidad", "X ~ U{1,…,k}", "P(X = x) = 1/k", "plana",
+              "E = (k+1)/2; V = (k²−1)/12", "sorteo de la L3: 1/159.760 cada porción"],
+             ["Bernoulli", "un ensayo con dos resultados", "X ~ Ber(p)", "pˣ(1−p)¹⁻ˣ, x = 0, 1", "dos barras",
+              "E = p; V = p(1−p)", "una porción de roca, ¿fresca? p = 0,518"],
+             ["Binomial", "éxitos en n ensayos fijos", "X ~ B(n, p)", "C(n,x) pˣ(1−p)ⁿ⁻ˣ", "campana entre 0 y n",
+              "E = np; V = np(1−p)", "frescas en un lote de 5"],
+             ["Poisson", "suceso poco frecuente en un lote; media ≈ varianza", "X ~ P(λ)", "e⁻λ λˣ / x!",
+              "máximo cerca de λ, cola a la derecha", "E = λ; V = λ", "intermedias en un lote de 10"],
+             ["Geométrico", "fracasos antes del primer éxito", "X ~ G(p)", "(1−p)ˣ p", "decreciente desde 0",
+              "E = (1−p)/p; V = (1−p)/p²", "porciones antes de la primera ultrabásica"]],
+            [1.7, 2.8, 1.8, 2.6, 2.2, 2.6, 3.2])
+    I.p("Los modelos continuos siguen la plantilla del curso: tabla y gráfica de la distribución, conjetura del modelo, "
         "test de aprobación (correlación de Pearson entre frecuencias observadas y esperadas, y chi-cuadrado frente al "
         "umbral al 95 %), cálculo de probabilidades, intervalo de confianza y conclusión. Las variables continuas se modelan "
         "en los basaltos (rocas volcánicas máficas), porque mezclar tipos de roca da histogramas con varios picos. Los siete "
@@ -461,7 +478,7 @@ def parte_unidades_2a4(I):
         "sigue un modelo de Poisson, porque su varianza (122) es once veces su media (10,8).")
     I.h("13. Intervalos de confianza y Teorema del Límite Central", 2)
     I.p("Por el Teorema del Límite Central, la media de una muestra grande se distribuye normal con error estándar σ/√n; el "
-        "intervalo del 95 % es media ± 1,96·σ/√n (para proporciones, p ± 1,96·√(p(1 − p)/n)). Como la base completa es el "
+        "intervalo del 95 % es media ± 1,96·σ/√n (para proporciones, p ± 1,96·√(p(1 − p)/n)). Como el dataset completo es el "
         "marco muestral, su valor se puede calcular: en los siete modelos el intervalo hecho con la muestra lo contiene, lo "
         "que valida el procedimiento.")
     I.imagen(RAIZ / "docs" / "img" / "inferencial" / "inf_04_normal_SiO2-tlc.png", 13,
@@ -482,7 +499,7 @@ def parte_unidades_2a4(I):
              "MgO y CaO: el calcio sube en los basaltos y baja en las peridotitas; una recta no puede seguir esa curva.")
     I.p("En lantano–cerio, unos pocos análisis con una razón Ce/La imposible en rocas naturales tiran la recta (distancia de "
         "Cook muy alta); el ajuste usa el 97 % de pares con Ce/La entre 0,5 y 5. En sílice–magnesio se usan solo rocas "
-        "silicatadas (SiO2 entre 35 y 80 %). Nada se borra de la base. La regresión logística reconoce si una roca volcánica "
+        "silicatadas (SiO2 entre 35 y 80 %). Nada se borra del dataset. La regresión logística reconoce si una roca volcánica "
         "es de margen convergente en el 84,6 % de los casos de prueba.")
     I.h("15. Serie de tiempo y estadística multivariable", 2)
     I.p("La cantidad de análisis publicados por año (1965–2024) crece de largo plazo, con ciclos ligados a las campañas de "
@@ -534,13 +551,13 @@ def parte_tecnica(I):
         "integrante (o el docente) pueda entenderlo, reproducirlo y modificarlo. Todo el código está en el repositorio.")
 
     I.h("18. Arquitectura general", 2)
-    I.p("El proyecto es una cadena de pasos donde cada uno lee el resultado del anterior. No hay servidor ni base de datos "
+    I.p("El proyecto es una cadena de pasos donde cada uno lee el resultado del anterior. No hay servidor ni dataset en línea "
         "en línea: todo se calcula en la computadora y el resultado se publica como archivos estáticos.")
     I.codigo("""
 EarthChem PetDB (2 CSV crudos, ~600 MB)
         │  scripts/limpiar.py  (Python)
         ▼
-data/earthchem_limpio.csv.gz  ── base limpia: 159.760 × 75
+data/earthchem_limpio.csv.gz  ── dataset limpio: 159.760 × 75
         ├─ scripts/tabla_variables.py  → tabla de variables (Excel + JSON para la web)
         ├─ scripts/datos_dashboard.py  → resumen.json (cifras, mapa y TAS de la web)
         ├─ scripts/mapa.py             → capas GIS (GeoPackage) + mapa PNG
@@ -556,7 +573,7 @@ docs/  (la web estática) ── git push ──► GitHub Pages
     I.tabla([
         ["Herramienta", "Versión", "Para qué se usó"],
         ["Python", "3.13", "limpieza, tabla de variables, mapa, agregados de la web, informe"],
-        ["pandas / numpy", "2.3 / 2.4", "lectura y resumen de la base limpia"],
+        ["pandas / numpy", "2.3 / 2.4", "lectura y resumen de la dataset limpio"],
         ["csv, gzip, re (biblioteca estándar)", "—", "lectura por streaming del CSV crudo de 2.318 columnas"],
         ["openpyxl", "3.1", "exportar la tabla de variables a Excel"],
         ["geopandas, shapely, pyproj, pyogrio", "1.1 / 2.1 / 3.7 / 0.12", "capas GIS, reproyección a Robinson, GeoPackage"],
@@ -580,11 +597,11 @@ docs/  (la web estática) ── git push ──► GitHub Pages
         ["Git, GitHub, GitHub Pages, gh CLI", "—", "control de versiones y publicación de la web"],
     ], [5.2, 2.6, 8.5])
 
-    I.h("20. Limpieza de la base (scripts/limpiar.py)", 2)
+    I.h("20. Limpieza del dataset (scripts/limpiar.py)", 2)
     I.p("El CSV crudo tiene 2.318 columnas y celdas con saltos de línea, así que no se carga entero con pandas: se recorre "
         "fila por fila con el módulo csv de la biblioteca estándar, en dos pasadas. La primera cuenta cuántos valores "
         "numéricos tiene cada columna química y comprueba que el nombre de cada muestra coincida con el del archivo de "
-        "metadatos (si el orden se rompe, el script se detiene). La segunda escribe la base limpia comprimida con gzip.")
+        "metadatos (si el orden se rompe, el script se detiene). La segunda escribe el dataset limpio comprimido con gzip.")
     I.p("Cada regla de limpieza es una función pequeña y probada: el bloque principal tiene asserts que verifican, por "
         "ejemplo, que «39.244°N» se convierta en 39,244, que una latitud mayor que 90 se intercambie con la longitud y que "
         "un ambiente combinado como «FRACTURE ZONE,SPREADING CENTER» caiga en el grupo correcto:")
@@ -651,7 +668,7 @@ error_agrupacion(x, tdf_fin)                         # media y desviación agrup
     I.h("23.2 Cómo carga los datos", 3)
     I.p("La página no contiene los datos escritos en el HTML: los pide al cargarse con fetch y los dibuja. La tabla de "
         "variables viene de variables.json; los gráficos interactivos, de resumen.json (254 KB con agregados y muestras de "
-        "6.000 puntos, en lugar de la base completa de 26 MB); y las TDF, de los CSV que exporta R. Para leer esos CSV sin "
+        "6.000 puntos, en lugar del dataset completa de 26 MB); y las TDF, de los CSV que exporta R. Para leer esos CSV sin "
         "librerías se escribió un lector de pocas líneas:")
     I.codigo("""
 async function leerCSV(url) {
@@ -720,7 +737,7 @@ async function leerCSV(url) {
         "octubre de 2026; Dalember (cuenta DalemberV) colabora con permiso de escritura. Cualquier integrante con acceso puede proponer "
         "cambios con un pull request.")
     I.p("Límites a tener en cuenta: GitHub rechaza archivos de más de 100 MB, por eso los datos crudos (~600 MB) no están en "
-        "el repositorio. Los archivos más pesados que sí están son las capas GIS (~35 MB) y la base limpia (~26 MB).")
+        "el repositorio. Los archivos más pesados que sí están son las capas GIS (~35 MB) y el dataset limpio (~26 MB).")
 
     I.h("25. Documentación del proyecto", 2)
     I.lista([
@@ -775,7 +792,7 @@ def anexos(I, df):
             [7.5, 5.5, 3])
     I.h("Anexo B. Estructura del repositorio", 1)
     I.codigo("""
-data/            base limpia, tabla de variables, capas GIS y proyecto QGIS
+data/            dataset limpio, tabla de variables, capas GIS y proyecto QGIS
   raw/           consulta de descarga y términos de uso
 scripts/         Python: limpieza, tabla de variables, agregados web, mapa, QGIS, informe
 R/               estadística descriptiva (funciones + 3 scripts) y su análisis

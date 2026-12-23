@@ -1,2 +1,2 @@
 "documento","variable","tipo","modelo","parametros","n","chi2","umbral","pearson","ic","real"
-"inf_01_binomial_ambiente","X = porciones de roca de margen convergente en un lote de 10","nominal","binomial","n = 10; p = 0.206",106,0.315758267410269,9.48772903678115,98.9486084692326,"[18.13 % ; 23 %]",21.24
+"inf_01_binomial_ambiente","X = porciones de roca frescas en un lote de 5","discreta","binomial","n = 5; p = 0.518",44,3.86233009825695,9.48772903678115,90.3919022367596,"[45.23 % ; 58.37 %]",46.9

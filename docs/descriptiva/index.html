@@ -55,14 +55,14 @@
       <p><b>Dos aclaraciones.</b> En geología se llama "muestra" a cada trozo de roca; aquí ese trozo es el <b>individuo</b>, y la
         <b>muestra estadística</b> es el conjunto de todos ellos. Además, esta muestra no se obtuvo por sorteo: es una compilación de
         lo que los investigadores decidieron estudiar, con más rocas oceánicas que continentales. Por eso, en la Lección 3 se sortearon
-        muestras probabilísticas de la base (aleatoria simple, sistemática y estratificada por ambiente tectónico), y la inferencia
-        de la <a href="../inferencial/">Unidad 2</a> usa la aleatoria simple, con la base como marco muestral.</p>
+        muestras probabilísticas del dataset (aleatoria simple, sistemática y estratificada por ambiente tectónico), y la inferencia
+        de la <a href="../inferencial/">Unidad 2</a> usa la aleatoria simple, con el dataset como marco muestral.</p>
     </div>
   </section>
 
   <section class="cap" id="variables">
     <div class="cab rev"><span class="num">02</span><h2>Tabla de variables</h2>
-      <p>Cada columna de la base es una variable. Se clasifican según lo que miden y la escala en que se expresan. El <b>dominio</b> dice qué valores puede tomar la variable en teoría; el <b>rango</b>, qué valores toma de verdad en la base (mínimo y máximo, o las categorías observadas). La <b>variable de interés</b> marca las que se usan en el estudio (los identificadores no) y la <b>variable de individuo</b> dice de quién es cada valor: de cada porción de roca.</p></div>
+      <p>Cada columna del dataset es una variable. Se clasifican según lo que miden y la escala en que se expresan. El <b>dominio</b> dice qué valores puede tomar la variable en teoría; el <b>rango</b>, qué valores toma de verdad en el dataset (mínimo y máximo, o las categorías observadas). La <b>variable de interés</b> marca las que se usan en el estudio (los identificadores no) y la <b>variable de individuo</b> dice de quién es cada valor: de cada porción de roca.</p></div>
     <div class="clases rev" id="clases"></div>
     <div class="filtros rev">
       <button class="chip" aria-pressed="true" data-f="">Todas</button>
@@ -94,7 +94,7 @@
 
   <section class="cap" id="continuas">
     <div class="cab rev"><span class="num">05</span><h2>Variables continuas</h2>
-      <p>Tres variables que muestran los tres casos típicos de esta base: la sílice mezcla tipos de roca, el magnesio es asimétrico
+      <p>Tres variables que muestran los tres casos típicos de este dataset: la sílice mezcla tipos de roca, el magnesio es asimétrico
         y el cromo tiene una cola extrema.</p></div>
 
     <div class="callout rev">
@@ -150,7 +150,7 @@
 k &lt;- round(1 + 3.3 * log10(n))   # Sturges: k = 17</code></pre></div>
       <div class="paso"><h3>2 · Vectores y tablas</h3>
         <p>Un <b>vector</b> es una lista de valores; un <b>data.frame</b> es una tabla (filas y columnas). Con
-          <code>base[["SiO2 (wt%)"]]</code> se saca una columna de la base como vector.</p>
+          <code>dataset[["SiO2 (wt%)"]]</code> se saca una columna del dataset como vector.</p>
         <pre class="r-mini"><code>ni &lt;- c(888, 478, 1110)           # vector
 hi &lt;- round(ni / sum(ni) * 100, 2) # opera con todos a la vez
 TDF &lt;- data.frame(ni, hi)          # tabla con dos columnas</code></pre></div>
@@ -269,7 +269,7 @@ addEventListener("DOMContentLoaded", () => {
       foto: "Grieta de Almannagjá en Þingvellir, Islandia: el borde entre las placas norteamericana y euroasiática" },
     { titulo: "Tipo de roca · nominal", csv: "cual_tipo_de_roca.csv", cols: COLS_CUAL,
       v: "tipo_de_roca", slug: "desc-02-tipo-de-roca", nombre: "Tipo de roca", tipo: "Cualitativa nominal",
-      foto: "Lava almohadillada de basalto en el fondo del océano, la roca volcánica máfica más común de la base" },
+      foto: "Lava almohadillada de basalto en el fondo del océano, la roca volcánica máfica más común del dataset" },
     { titulo: "Clase de roca según SiO₂ · ordinal", csv: "cual_clase_sio2.csv", cols: COLS_CUAL,
       v: "clase_SiO2", slug: "desc-03-clase-SiO2", nombre: "Clase de roca según SiO₂", tipo: "Cualitativa ordinal",
       foto: "Colección de rocas ígneas de distinto color y contenido de sílice" },

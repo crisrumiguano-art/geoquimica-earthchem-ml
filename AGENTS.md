@@ -180,6 +180,20 @@ y enlazado en el repo como `referencias_curso/` (junction, ignorada por git).
   se convierte con `wordcraft-cli convert docs/informe_proyecto.docx docs/informe_proyecto.pdf --update-fields` (no hay Word).
   Tras regenerar: `R/connect_cloud/publicar.R` y reemplazo en RPubs con los ids (los 25 tienen id).
 
+- **Inferencial, clase del 21/12/2026 (pasos del docente para el RPubs de variables ordinales/discretas):**
+  0 Librerías · 1 Cargando los datos · 2 Selección de la variable: ordinal/discreta · 3 Conteo (para formar la TDF) ·
+  4 TDF (gt, hi 4 decimales, TOTAL) · 5 Diagrama de barras hi% (local, barras verticales) · 6 Conjetura (según la
+  apariencia de la gráfica + cuándo se aplica el modelo) · 7 Parámetros · 8 Realidad y modelo (Fo vs Fe) · 9 Tests
+  (Pearson y chi-cuadrado) · 10 Calcular probabilidades · 11 Indicadores (versión inferencial: E(X), V(X) del modelo
+  frente a la muestra, + IC y comprobación con el marco) · 12 Conclusión. Plantilla `CABECERA_DISCRETA` + `DISCRETA` en
+  `scripts/inferencial.py`. Desde entonces los tres discretos salen de **variables ordinales**: binomial = grado de
+  alteración (frescas en lotes de 5), geométrico = clase SiO2 (fracasos antes de la primera ultrabásica), Poisson = clase
+  SiO2 (intermedias en lotes de 10). Los archivos y slugs conservan el nombre viejo (`inf_01_binomial_ambiente`) para no
+  cambiar las direcciones. En `/inferencial/` (y en el informe, Parte III) va la **tabla de modelos discretos** que pidió:
+  Uniforme, Bernoulli, Binomial, Poisson, Geométrico × cuándo se aplica, representación simbólica, función de
+  probabilidad, apariencia de la gráfica, indicadores (E, V) y ejemplo del proyecto («explicar, no leer; con ejemplos de
+  nuestro proyecto»). Las continuas siguen con su plantilla vieja hasta que el docente dé sus pasos. Pendiente: el
+  docente pidió sumar al proyecto el uso de IA con QGIS (lo explicará en clase; ya existe `proyecto_qgis.py` con PyQGIS).
 - Se publica desde la rama `main`, carpeta `/docs`. Cualquier push a `docs/` actualiza la web en ~1 min.
 - Repo público: GitHub Pages gratis no funciona en repos privados.
 - Una página por unidad. Orden del menú: Introducción (la portada, `/`; en el menú dice «Introducción» y no «Inicio»

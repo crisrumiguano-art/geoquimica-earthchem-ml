@@ -39,9 +39,9 @@
       <p>Los mismos pasos para cada variable, como en la plantilla del curso: tabla y gráfica de la distribución, conjetura del
         modelo, test de aprobación, cálculo de probabilidades, intervalo de confianza y conclusión.</p></div>
     <div class="callout rev">
-      <h3>Por qué se trabaja con la muestra aleatoria y no con toda la base</h3>
+      <h3>Por qué se trabaja con la muestra aleatoria y no con todo el dataset</h3>
       <ol>
-        <li><b>Con 159.760 datos ningún modelo pasa.</b> El chi-cuadrado crece con el tamaño de la muestra: con la base entera,
+        <li><b>Con 159.760 datos ningún modelo pasa.</b> El chi-cuadrado crece con el tamaño de la muestra: con el dataset entero,
           diferencias mínimas e irrelevantes entre los datos y el modelo bastan para rechazarlo. Por eso la inferencia usa la
           <b>muestra aleatoria simple de la Lección 3</b> (n = 1.061, semilla 2026).</li>
         <li><b>Se separan los tipos de roca.</b> Mezclar basaltos, peridotitas y granitos da histogramas con varios picos que
@@ -51,9 +51,9 @@
           y se eligió el modelo que pasa la prueba y tiene sentido geológico. También se registra lo que no funcionó: el número
           de analitos no sigue un modelo de Poisson (su varianza, 122, es once veces su media, 10,8).</li>
         <li><b>Población, marco y muestra.</b> La población son todas las porciones de roca de la Tierra: es infinita y nunca
-          se conoce. La base PetDB es el <b>marco muestral</b>, la lista de la que se sortearon las 1.061 porciones de roca;
-          por eso la inferencia vale para la población que representa la base, con su sesgo hacia las rocas oceánicas.</li>
-        <li><b>Validación del método.</b> El valor del marco sí se puede calcular con la base completa. En los siete modelos,
+          se conoce. El dataset PetDB es el <b>marco muestral</b>, la lista de la que se sortearon las 1.061 porciones de roca;
+          por eso la inferencia vale para la población que representa el dataset, con su sesgo hacia las rocas oceánicas.</li>
+        <li><b>Validación del método.</b> El valor del marco sí se puede calcular con el dataset completo. En los siete modelos,
           el intervalo de confianza calculado con la muestra contiene ese valor: el procedimiento funciona.</li>
       </ol>
     </div>
@@ -64,39 +64,59 @@
       <p>Un modelo se acepta cuando el chi-cuadrado calculado es menor que el umbral de la tabla (95 % de confianza).</p></div>
     <div class="tabla rev"><table id="t-resumen"><thead><tr>
       <th>Tipo</th><th>Variable aleatoria</th><th>Modelo</th><th>Parámetros</th><th class="n">n</th><th class="n">χ²</th>
-      <th class="n">Umbral</th><th class="n">Pearson (%)</th><th>Intervalo 95 %</th><th class="n">Valor en el marco (base)</th><th>Documento</th>
+      <th class="n">Umbral</th><th class="n">Pearson (%)</th><th>Intervalo 95 %</th><th class="n">Valor en el marco (dataset)</th><th>Documento</th>
     </tr></thead><tbody></tbody></table></div>
   </section>
 
   <section class="cap" id="discretos">
     <div class="cab rev"><span class="num">03</span><h2>Modelos discretos</h2>
-      <p>Una variable nominal, una ordinal y una discreta. Los tres modelos cuentan sucesos en ensayos independientes, algo que
-        la muestra aleatoria garantiza porque las porciones de roca se sortearon.</p></div>
+      <p>Se aplican a variables ordinales o discretas: la variable aleatoria X cuenta algo (éxitos, fracasos, sucesos) y solo
+        toma valores enteros. Los ensayos son independientes porque las porciones de roca de la muestra se sortearon.</p></div>
+
+    <div class="tabla corta rev"><table class="modelos">
+      <thead><tr><th>Modelo</th><th>Cuándo se aplica</th><th>Representación simbólica</th><th>Función de probabilidad</th>
+        <th>Apariencia de la gráfica</th><th>Indicadores</th><th>Ejemplo en el proyecto</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Uniforme</th><td>Todos los valores posibles tienen la misma probabilidad.</td><td>X ~ U{1, …, k}</td>
+          <td>P(X = x) = 1 / k</td><td>Plana: todas las barras de la misma altura.</td><td>E(X) = (k + 1) / 2<br>V(X) = (k² − 1) / 12</td>
+          <td>El sorteo de la Lección 3: cada una de las 159.760 porciones de roca tenía probabilidad 1 / 159.760 de salir.</td></tr>
+        <tr><th scope="row">Bernoulli</th><td>Un solo ensayo con dos resultados: éxito (1) o fracaso (0).</td><td>X ~ Ber(p)</td>
+          <td>P(X = x) = p<sup>x</sup> (1 − p)<sup>1 − x</sup>, x = 0, 1</td><td>Solo dos barras, en 0 y en 1.</td><td>E(X) = p<br>V(X) = p (1 − p)</td>
+          <td>Tomar una porción de roca y ver si está fresca: p = 0,518.</td></tr>
+        <tr><th scope="row">Binomial</th><td>Número de éxitos en n ensayos fijos e independientes, con la misma p.</td><td>X ~ B(n, p)</td>
+          <td>P(X = x) = C(n, x) p<sup>x</sup> (1 − p)<sup>n − x</sup></td><td>Campana entre 0 y n; casi simétrica si p está cerca de 0,5.</td>
+          <td>E(X) = n p<br>V(X) = n p (1 − p)</td><td>Porciones de roca frescas en un lote de 5: n = 5, p = 0,518.</td></tr>
+        <tr><th scope="row">Poisson</th><td>Número de veces que ocurre un suceso poco frecuente en un intervalo o lote; media ≈ varianza.</td>
+          <td>X ~ P(λ)</td><td>P(X = x) = e<sup>−λ</sup> λ<sup>x</sup> / x!</td><td>Máximo cerca de λ y cola larga a la derecha (asimétrica).</td>
+          <td>E(X) = λ<br>V(X) = λ</td><td>Rocas intermedias en un lote de 10: λ = 1,54.</td></tr>
+        <tr><th scope="row">Geométrico</th><td>Número de fracasos antes del primer éxito, en ensayos independientes con la misma p.</td>
+          <td>X ~ G(p)</td><td>P(X = x) = (1 − p)<sup>x</sup> p</td><td>Empieza alta en 0 y baja en cada valor (decreciente).</td>
+          <td>E(X) = (1 − p) / p<br>V(X) = (1 − p) / p²</td><td>Porciones de roca revisadas antes de la primera ultrabásica: p = 0,176.</td></tr>
+      </tbody></table></div>
 
     <div class="bloque rev">
-      <figure class="grafica"><a href="../img/inferencial/inf_01_binomial_ambiente-conjetura.png" target="_blank"><img src="../img/inferencial/inf_01_binomial_ambiente-conjetura.png" alt="Barras de frecuencias observadas y esperadas del modelo binomial" loading="lazy"></a></figure>
-      <div><h4>Nominal · binomial</h4>
-        <p class="lectura">Ambiente tectónico. En lotes de 10 porciones de roca sorteadas, X = cuántas son de <b>margen convergente</b>.
-          Es un conteo de éxitos en 10 ensayos con la misma probabilidad: modelo binomial con n = 10 y p = 0,206. χ² = 0,32 frente a
-          un umbral de 9,49. Probabilidad de que un lote tenga 3 o más: <b>33,9 %</b>. El documento incluye la ley de los grandes
-          números: la proporción acumulada se estabiliza alrededor de 0,21.</p>
+      <figure class="grafica"><a href="../img/inferencial/inf_01_binomial_ambiente-realidad.png" target="_blank"><img src="../img/inferencial/inf_01_binomial_ambiente-realidad.png" alt="Barras de frecuencias observadas y esperadas del modelo binomial" loading="lazy"></a></figure>
+      <div><h4>Ordinal · binomial</h4>
+        <p class="lectura">Grado de alteración. En lotes de 5 porciones de roca sorteadas, X = cuántas están <b>frescas</b>: éxitos
+          en 5 ensayos con la misma probabilidad, modelo binomial con n = 5 y p = 0,518. χ² = 3,86 frente a un umbral de 9,49.
+          E(X) = 2,59, igual a la media de la muestra. Probabilidad de que 4 o más de un lote estén frescas: <b>21,1 %</b>.</p>
         <div class="descargas"><a href="https://rpubs.com/rosemeri/inf-01-binomial-ambiente">Documento R en RPubs</a></div></div>
     </div>
     <div class="bloque rev">
-      <figure class="grafica"><a href="../img/inferencial/inf_02_geometrica_ultrabasica-conjetura.png" target="_blank"><img src="../img/inferencial/inf_02_geometrica_ultrabasica-conjetura.png" alt="Barras de frecuencias observadas y esperadas del modelo geométrico" loading="lazy"></a></figure>
+      <figure class="grafica"><a href="../img/inferencial/inf_02_geometrica_ultrabasica-realidad.png" target="_blank"><img src="../img/inferencial/inf_02_geometrica_ultrabasica-realidad.png" alt="Barras de frecuencias observadas y esperadas del modelo geométrico" loading="lazy"></a></figure>
       <div><h4>Ordinal · geométrico</h4>
-        <p class="lectura">Clase según SiO<sub>2</sub>. X = cuántas porciones de roca se revisan antes de encontrar la primera roca
-          <b>ultrabásica</b>: fracasos antes del primer éxito, modelo geométrico con p = 0,176. χ² = 1,41 frente a 9,49. En
-          promedio hay que revisar unas 6 porciones de roca para dar con una ultrabásica, y hay un <b>62,1 %</b> de probabilidad de
-          encontrarla entre los primeros cinco.</p>
+        <p class="lectura">Clase según SiO<sub>2</sub>. X = cuántas porciones de roca se revisan antes de encontrar la primera
+          <b>ultrabásica</b>: fracasos antes del primer éxito, modelo geométrico con p = 0,176. χ² = 1,41 frente a 9,49.
+          E(X) = 4,67. En promedio hay que revisar unas 6 porciones de roca, y hay un <b>62,1 %</b> de probabilidad de encontrar
+          la ultrabásica entre las primeras cinco.</p>
         <div class="descargas"><a href="https://rpubs.com/rosemeri/inf-02-geometrica-ultrabasica">Documento R en RPubs</a></div></div>
     </div>
     <div class="bloque rev">
-      <figure class="grafica"><a href="../img/inferencial/inf_03_poisson_intermedias-conjetura.png" target="_blank"><img src="../img/inferencial/inf_03_poisson_intermedias-conjetura.png" alt="Barras de frecuencias observadas y esperadas del modelo de Poisson" loading="lazy"></a></figure>
-      <div><h4>Discreta · Poisson</h4>
-        <p class="lectura">X = número de rocas volcánicas <b>intermedias</b> (andesitas) en un lote de 30 porciones de roca: un evento
-          poco frecuente, con media 1,71 y varianza parecida, como exige el modelo de Poisson. χ² = 0,77 frente a 7,81. Un lote de
-          30 sin ninguna andesita tiene probabilidad <b>18,0 %</b>.</p>
+      <figure class="grafica"><a href="../img/inferencial/inf_03_poisson_intermedias-realidad.png" target="_blank"><img src="../img/inferencial/inf_03_poisson_intermedias-realidad.png" alt="Barras de frecuencias observadas y esperadas del modelo de Poisson" loading="lazy"></a></figure>
+      <div><h4>Ordinal · Poisson</h4>
+        <p class="lectura">Clase según SiO<sub>2</sub>. X = número de rocas <b>intermedias</b> en un lote de 10 porciones de roca: un
+          suceso poco frecuente, con media 1,54 y varianza parecida (1,81), como exige el modelo de Poisson. χ² = 0,01 frente a
+          5,99. E(X) = V(X) = λ = 1,54. Un lote de 10 sin ninguna intermedia tiene probabilidad <b>21,4 %</b>.</p>
         <div class="descargas"><a href="https://rpubs.com/rosemeri/inf-03-poisson-intermedias">Documento R en RPubs</a></div></div>
     </div>
   </section>
@@ -146,12 +166,12 @@
         intervalo del 95 % es media ± 1,96·σ/√n; para proporciones, p ± 1,96·√(p(1−p)/n).</p></div>
     <div class="graficos">
       <figure class="grafica rev"><a href="../img/inferencial/inf_04_normal_SiO2-tlc.png" target="_blank"><img src="../img/inferencial/inf_04_normal_SiO2-tlc.png" alt="Histograma de medias de 1000 muestras con la curva normal" loading="lazy"></a></figure>
-      <figure class="grafica rev"><a href="../img/inferencial/inf_04_normal_SiO2-comprobacion.png" target="_blank"><img src="../img/inferencial/inf_04_normal_SiO2-comprobacion.png" alt="Intervalo de confianza de SiO2 y media real de la base" loading="lazy"></a></figure>
+      <figure class="grafica rev"><a href="../img/inferencial/inf_04_normal_SiO2-comprobacion.png" target="_blank"><img src="../img/inferencial/inf_04_normal_SiO2-comprobacion.png" alt="Intervalo de confianza de SiO2 y media real del dataset" loading="lazy"></a></figure>
     </div>
     <p class="rev" style="color:var(--text-secondary);max-width:900px;margin-top:1.4rem">Izquierda: las medias de 1.000 muestras de
       30 basaltos forman una campana normal, con la desviación que predice el teorema (σ/√30). Derecha: el intervalo del 95 % para
       la media de SiO<sub>2</sub> en basaltos, calculado con la muestra, contiene la media del marco muestral, es decir de
-      todos los basaltos de la base (49,26 %). La
+      todos los basaltos del dataset (49,26 %). La
       tabla del resumen muestra la misma comprobación para los siete modelos.</p>
   </section>
 </main>

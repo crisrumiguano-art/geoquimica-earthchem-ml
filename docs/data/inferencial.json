@@ -1,21 +1,21 @@
 [
  {
   "documento": "inf_01_binomial_ambiente",
-  "variable": "X = porciones de roca de margen convergente en un lote de 10",
-  "tipo": "nominal",
+  "variable": "X = porciones de roca frescas en un lote de 5",
+  "tipo": "discreta",
   "modelo": "binomial",
-  "parametros": "n = 10; p = 0.206",
-  "n": "106",
-  "chi2": "0.315758267410269",
+  "parametros": "n = 5; p = 0.518",
+  "n": "44",
+  "chi2": "3.86233009825695",
   "umbral": "9.48772903678115",
-  "pearson": "98.9486084692326",
-  "ic": "[18.13 % ; 23 %]",
-  "real": "21.24"
+  "pearson": "90.3919022367596",
+  "ic": "[45.23 % ; 58.37 %]",
+  "real": "46.9"
  },
  {
   "documento": "inf_02_geometrica_ultrabasica",
   "variable": "X = porciones de roca antes de la primera ultrabásica",
-  "tipo": "ordinal",
+  "tipo": "discreta",
   "modelo": "geométrico",
   "parametros": "p = 0.176",
   "n": "64",
@@ -27,16 +27,16 @@
  },
  {
   "documento": "inf_03_poisson_intermedias",
-  "variable": "X = rocas intermedias en un lote de 30",
+  "variable": "X = rocas intermedias en un lote de 10",
   "tipo": "discreta",
   "modelo": "Poisson",
-  "parametros": "lambda = 1.714",
-  "n": "35",
-  "chi2": "0.76841992135802",
-  "umbral": "7.81472790325118",
-  "pearson": "97.8211287558174",
-  "ic": "[4.27 % ; 7.04 %]",
-  "real": "5.83"
+  "parametros": "lambda = 1.541",
+  "n": "37",
+  "chi2": "0.00555435282978459",
+  "umbral": "5.99146454710798",
+  "pearson": "99.9169703677073",
+  "ic": "[11.63 % ; 18.93 %]",
+  "real": "16.08"
  },
  {
   "documento": "inf_04_normal_SiO2",

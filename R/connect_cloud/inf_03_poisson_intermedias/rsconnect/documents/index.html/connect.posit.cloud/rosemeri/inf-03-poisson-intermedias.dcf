@@ -1,5 +1,5 @@
 name: inf-03-poisson-intermedias
-title: Inferencia de una variable discreta (conteo de andesitas): modelo de Poisson
+title: Inferencia de una variable ordinal (clase según SiO2): modelo de Poisson
 username: rosemeri
 account: rosemeri
 server: connect.posit.cloud

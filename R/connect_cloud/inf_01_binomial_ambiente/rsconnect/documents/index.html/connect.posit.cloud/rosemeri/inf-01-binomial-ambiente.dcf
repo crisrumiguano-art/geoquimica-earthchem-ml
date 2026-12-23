@@ -1,5 +1,5 @@
 name: inf-01-binomial-ambiente
-title: Inferencia de una variable nominal (ambiente tectónico): modelo binomial
+title: Inferencia de una variable ordinal (grado de alteración): modelo binomial
 username: rosemeri
 account: rosemeri
 server: connect.posit.cloud

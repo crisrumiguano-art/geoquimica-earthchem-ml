@@ -183,7 +183,7 @@ legend("topright", c("intervalo (muestra)", "media del marco muestral"), col = c
        lty = c(1, 2), lwd = 2, bty = "n")
 ```
 
-**Teorema del Límite Central.** Si se sacan muchas muestras de 30 basaltos de la base y se calcula la media de cada
+**Teorema del Límite Central.** Si se sacan muchas muestras de 30 basaltos del dataset y se calcula la media de cada
 una, esas medias forman una campana normal centrada en la media del marco, con desviación σ/√30, aunque los datos
 originales no sean normales.
 

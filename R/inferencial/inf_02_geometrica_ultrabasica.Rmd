@@ -2,7 +2,7 @@
 title: "Inferencia de una variable ordinal (clase según SiO2): modelo geométrico"
 subtitle: "Unidad 2 · Estadística inferencial · Geoquímica de rocas con datos de EarthChem PetDB"
 author: "Cristoffer Rumiguano, Ana Gabriela Fernández, Evelyn Bustamante, Jessica Haro y Jhonattan Ligña"
-date: "Noviembre de 2026"
+date: "Diciembre de 2026"
 output:
   html_document:
     toc: true
@@ -14,120 +14,253 @@ output:
 > Proyecto estrictamente académico (Estadística y Probabilidades, FIGEMPA – UCE). Datos: EarthChem PetDB (CC BY 4.0),
 > descargados el 13/10/2026. Web del proyecto: https://crisrumiguano-art.github.io/geoquimica-earthchem-ml/
 
-## 1. Carga de datos
+## 0. Librerías
 
-La inferencia se hace con la **muestra aleatoria simple** de la Lección 3: 1 061 porciones de roca sorteadas de las 159 760 de
-la base (semilla 2026). Con la base entera, el test de chi-cuadrado rechaza cualquier modelo por diferencias mínimas;
-con una muestra aleatoria mide lo que importa.
+```{r librerias}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center")
+library(gt)            # tablas con formato
+library(dplyr)         # el operador %>% para armar las tablas
+f <- function(v, d = 2) format(round(v, d), big.mark = ".", decimal.mark = ",")   # número a texto: 1.061 / 0,52
+```
 
-**Población, marco muestral y muestra.** La población (U) son todas las porciones de roca de la corteza y del manto
-superior de la Tierra: es infinita y nunca se conoce. El **marco muestral** es el dataset EarthChem PetDB (159 760 porciones
-de roca registradas): la lista de la que se sorteó la muestra. Por eso, en rigor, la inferencia vale para la población
-que representa el dataset, con su sesgo hacia las rocas oceánicas (Lección 3). Al final, el dataset completo sirve para
-**validar el método**: si el intervalo calculado con la muestra contiene el valor del marco, el procedimiento funcionó.
+## 1. Cargando los datos
+
+Se usa la **muestra aleatoria simple** de la Lección 3: 1 061 porciones de roca sorteadas de las 159 760 del dataset
+EarthChem PetDB (semilla 2026). El dataset completo es el **marco muestral**: al final sirve para comprobar el intervalo
+de confianza.
 
 ```{r carga}
-knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center")
-library(MASS)          # fitdistr(): estima los parámetros del modelo (viene con R)
 dir.create("data/muestras", recursive = TRUE, showWarnings = FALSE)
 if (!file.exists("data/muestras/muestra_aleatoria.csv")) {
   download.file("https://github.com/crisrumiguano-art/geoquimica-earthchem-ml/raw/main/data/muestras/muestra_aleatoria.csv", "data/muestras/muestra_aleatoria.csv", mode = "wb")
 }
 muestra <- read.csv("data/muestras/muestra_aleatoria.csv", check.names = FALSE)
-dim(muestra)           # filas y columnas
+dim(muestra)           # porciones de roca (filas) y variables (columnas)
 ```
 
-## 2. Tabla de distribución de cantidad
+## 2. Selección de la variable: ordinal
 
-Variable **ordinal**: clase según SiO2 (ultrabásica < básica < intermedia < ácida). Se recorren los porciones de roca en el orden del sorteo y se cuenta cuántas **no** son ultrabásicas antes de encontrar una ultrabásico (el éxito). Ese número de fracasos es la variable aleatoria X.
+Variable **ordinal**: clase según SiO2 (ultrabásica < básica < intermedia < ácida). El éxito es encontrar una roca **ultrabásica**.
 
-```{r tabla}
+```{r seleccion}
 x <- as.character(muestra[["SiO2 Class"]])
 x <- x[!is.na(x) & x != ""]                            # quita vacíos (en el orden del sorteo)
-exito <- x == "ultrabasica"                            # TRUE = rocas ultrabásicas
+x <- recode(x, "ultrabasica" = "ultrabásica", "basica" = "básica",   # nombres en español
+            "intermedia" = "intermedia", "acida" = "ácida")
+table(x)                                               # categorías de la variable en la muestra
+exito <- x == "ultrabásica"                            # TRUE = rocas ultrabásicas
 c(casos = length(x), exitos = sum(exito), proporcion = mean(exito))
+```
+
+## 3. Conteo
+
+Se recorren las porciones de roca en el orden del sorteo y se cuenta cuántas **no** son ultrabásicas antes de encontrar una. Ese número de fracasos es la variable aleatoria **X** (discreta: 0, 1, 2, …).
+
+```{r conteo}
 posicion <- which(exito)                               # dónde aparece cada ultrabásica
-y <- diff(c(0, posicion)) - 1                          # fracasos antes de cada éxito
-Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # cuántas veces salió 0, 1, 2, ...
+y <- diff(c(0, posicion)) - 1                          # X = fracasos antes de cada éxito
+y                                                      # valor de X en cada búsqueda
+table(y)                                               # conteo de cada valor: con esto se forma la TDF
+```
+
+## 4. Tabla de distribución de frecuencias
+
+```{r tdf}
+Fo <- as.vector(table(factor(y, levels = 0:max(y))))   # ni: cuántas veces salió 0, 1, 2, ...
 hi <- round(Fo / sum(Fo) * 100, 4)                     # frecuencia relativa (%), 4 decimales
-hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el último decimal que sobre o falte, a la clase mayor: suma 100
-TDF <- data.frame(valor = 0:max(y), ni = Fo, hi)
-TDF_suma <- rbind(TDF, data.frame(valor = "TOTAL", ni = sum(Fo), hi = sum(hi)))
-knitr::kable(TDF_suma, caption = "Tabla N° 1: distribución de X = porciones de roca antes de la primera ultrabásica")
+hi[which.max(Fo)] <- round(hi[which.max(Fo)] + 100 - sum(hi), 4)   # el decimal que sobre o falte, a la clase mayor: suma 100
+TDF <- data.frame(X = as.character(0:max(y)), ni = Fo, hi = hi)
+TDF_suma <- rbind(TDF, data.frame(X = "TOTAL", ni = sum(Fo), hi = sum(hi)))
+colnames(TDF_suma) <- c("X (fracasos antes del éxito)", "ni", "hi(%)")
+
+TDF_suma %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 1*"),
+    subtitle = md("**Distribución de X = porciones de roca antes de la primera ultrabásica**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
 ```
 
-## 3. Gráfica de distribución de cantidad
+## 5. Diagrama de barras: hi% (local)
 
-```{r grafica, fig.width = 8, fig.height = 4.8}
-barplot(hi, names.arg = 0:max(y), col = "#86b6ef", border = "white", las = 1,
-        main = "Gráfica N° 1: Porciones de roca revisadas antes de una ultrabásica", xlab = "Análisis antes de la primera ultrabásica", ylab = "Porcentaje (%)")
+```{r barras, fig.width = 8, fig.height = 5}
+barplot(hi,
+        names.arg = 0:max(y),
+        main = "Gráfica N°1: Distribución porcentual de\nporciones de roca revisadas antes de una ultrabásica",
+        xlab = "Porciones de roca antes de la primera ultrabásica",
+        ylab = "Porcentaje (%)",
+        col = "#86b6ef",
+        ylim = c(0, max(hi) * 1.15),                   # local: la escala llega al máximo de hi
+        las = 1,
+        cex.names = 0.8)
 ```
 
-## 4. Conjetura del modelo
+## 6. Conjetura del modelo
 
-X cuenta los fracasos antes del primer éxito, en ensayos independientes con la misma probabilidad p: es el **modelo geométrico**. p se estima como 1 / (media + 1).
+**Apariencia:** la gráfica empieza alta en 0 y baja poco a poco: cada valor es menos probable que el anterior y no es simétrica. **Cuándo se aplica:** X cuenta los fracasos antes del primer éxito, en ensayos independientes con la misma probabilidad p. Por las dos cosas se conjetura el **modelo geométrico**.
 
-```{r conjetura, fig.width = 8, fig.height = 4.8}
+## 7. Parámetros
+
+```{r parametros}
 p <- 1 / (mean(y) + 1)                                 # probabilidad de éxito estimada
 p
+```
+
+El modelo geométrico tiene un solo parámetro: p, la probabilidad de que una porción de roca sea ultrabásica. Se estima como 1 / (media de X + 1).
+
+## 8. Realidad y modelo
+
+Se compara lo que pasó en la muestra (frecuencia observada, Fo) con lo que el modelo espera (Fe = P(X = x) · número de
+búsquedas). Para el chi-cuadrado cada clase debe esperar al menos 5 casos: los valores altos se juntan en una clase
+«o más».
+
+```{r realidad, fig.width = 8, fig.height = 5}
 valores <- 0:max(y)
-P <- dgeom(valores, p)                                        # probabilidad de cada valor según el modelo
-P[length(P)] <- 1 - pgeom(max(y) - 1, p)                                # el último valor acumula la cola ("o más")
+P <- dgeom(valores, p)                                       # probabilidad de cada valor según el modelo
+P[length(P)] <- 1 - pgeom(max(y) - 1, p)                               # el último valor acumula la cola ("o más")
 Fe <- P * length(y)                                    # frecuencia esperada
-# Para el chi-cuadrado cada clase debe esperar al menos 5 casos: los valores altos se juntan en una clase "o más"
 corte <- max(which(Fe >= 5))
 Fo2 <- c(Fo[1:(corte - 1)], sum(Fo[corte:length(Fo)]))
 Fe2 <- c(Fe[1:(corte - 1)], sum(Fe[corte:length(Fe)]))
 clase <- c(0:(corte - 2), paste0(corte - 1, " o más"))
-knitr::kable(data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2)), caption = "Tabla N° 2: frecuencias observadas y esperadas")
+realidad <- data.frame(clase, Fo = Fo2, Fe = round(Fe2, 2))
+colnames(realidad) <- c("X (fracasos antes del éxito)", "Observada (Fo)", "Esperada (Fe)")
+
+realidad %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 2*"),
+    subtitle = md("**Frecuencias observadas y esperadas**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+
 barplot(rbind(Fo2, Fe2), beside = TRUE, names.arg = clase, col = c("#86b6ef", "#d95926"), border = "white", las = 1,
         ylim = c(0, max(Fo2, Fe2) * 1.2),
-        main = "Gráfica N° 2: Datos vs modelo geométrico", xlab = "Análisis antes de la primera ultrabásica", ylab = "Cantidad")
-legend("topright", c("observado (Fo)", "modelo (Fe)"), fill = c("#86b6ef", "#d95926"), bty = "n")
+        main = "Gráfica N°2: Realidad (Fo) y modelo geométrico (Fe)", xlab = "Porciones de roca antes de la primera ultrabásica", ylab = "Cantidad")
+legend("topright", c("realidad (Fo)", "modelo (Fe)"), fill = c("#86b6ef", "#d95926"), bty = "n")
 ```
 
-## 5. Test de aprobación
+## 9. Tests
 
-```{r test, fig.width = 6, fig.height = 5}
+**Test de Pearson**: correlación entre lo observado y lo esperado (cerca de 100 % = el modelo copia a la realidad).
+**Test de chi-cuadrado**: si χ² es menor que el umbral (95 % de confianza), se acepta el modelo.
+
+```{r tests, fig.width = 6, fig.height = 5}
 lim <- range(0, Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100)   # mismos ejes en x e y
 plot(Fo2 / sum(Fo2) * 100, Fe2 / sum(Fo2) * 100, pch = 19, col = "#3987e5", las = 1, xlim = lim, ylim = lim,
-     main = "Gráfica N° 3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
+     main = "Gráfica N°3: Frecuencia observada vs esperada", xlab = "Observada (%)", ylab = "Esperada (%)")
 abline(a = 0, b = 1, col = "#d95926", lwd = 2)
 
 pearson <- cor(Fo2, Fe2) * 100
-gl <- length(Fo2) - 1
-x2 <- sum((Fo2 - Fe2)^2 / Fe2)
-umbral <- qchisq(0.95, gl)
+gl <- length(Fo2) - 1                                  # grados de libertad
+x2 <- sum((Fo2 - Fe2)^2 / Fe2)                         # chi-cuadrado
+umbral <- qchisq(0.95, gl)                             # valor crítico al 95 %
 resultado <- ifelse(x2 < umbral, "se acepta el modelo", "se rechaza el modelo")
-knitr::kable(data.frame(Variable = "X = porciones de roca antes de la primera ultrabásica", Pearson = round(pearson, 2), Chi_cuadrado = round(x2, 2),
-                        Umbral = round(umbral, 2), Resultado = resultado),
-             caption = "Tabla N° 3: pruebas de bondad de ajuste")
+tests <- data.frame(Variable = "X = porciones de roca antes de la primera ultrabásica", Pearson = round(pearson, 2), Chi_cuadrado = round(x2, 2),
+                    Umbral = round(umbral, 2), Resultado = resultado)
+
+tests %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 3*"),
+    subtitle = md("**Pruebas de bondad de ajuste**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
 ```
 
-El chi-cuadrado (`r round(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r round(umbral, 2)`):
-`r resultado`. La correlación entre lo observado y lo esperado es de `r round(pearson, 1)` %.
+El chi-cuadrado (`r f(x2, 2)`) es `r ifelse(x2 < umbral, "menor", "mayor")` que el umbral (`r f(umbral, 2)`):
+`r resultado`. La correlación entre lo observado y lo esperado es de `r f(pearson, 1)` %.
 
-## 6. Estimación de probabilidades
+## 10. Calcular probabilidades
 
 **¿Cuál es la probabilidad de encontrar la primera roca ultrabásica antes de revisar 5 porciones de roca (X ≤ 4)?**
 
 ```{r prob1, fig.width = 8, fig.height = 4.5}
 p1 <- pgeom(4, p)
-p1 * 100
-vp <- 0:15                                       # valores posibles que se dibujan
+p1 * 100                                               # en %
+vp <- 0:15                                       # valores que se dibujan
 Pp <- dgeom(vp, p)
 barplot(Pp * 100, names.arg = vp, las = 1, border = "white", col = ifelse(vp <= 4, "#d95926", "gray75"),
-        main = "Gráfica N° 4: P(X ≤ 4)", xlab = "Análisis antes de la primera ultrabásica", ylab = "Probabilidad (%)")
+        main = "Gráfica N°4: P(X ≤ 4)", xlab = "Porciones de roca antes de la primera ultrabásica", ylab = "Probabilidad (%)")
 legend("topright", paste0("P = ", round(p1 * 100, 2), " %"), bty = "n", cex = 1.1)
 ```
 
 **En promedio, ¿cuántas porciones de roca hay que revisar para encontrar una ultrabásica?**
 
 ```{r prob2}
-c(fracasos_esperados = (1 - p) / p, analisis_a_revisar = 1 / p)
+c(fracasos_esperados = (1 - p) / p, porciones_a_revisar = 1 / p)
 ```
 
-## 7. Intervalos de confianza
+## 11. Indicadores
+
+En inferencial los indicadores salen del modelo: la **esperanza** E(X) (el promedio que se espera a la larga) y la
+**varianza** V(X). Se comparan con la media y la varianza de la muestra.
+
+```{r indicadores}
+EX <- (1 - p) / p                                     # esperanza del modelo geométrico
+VX <- (1 - p) / p^2                                   # varianza del modelo geométrico
+indicadores <- data.frame(Indicador = c("Esperanza E(X)", "Varianza V(X)", "Desviación estándar"),
+                          Formula = c("(1 − p) / p", "(1 − p) / p²", "raíz de V(X)"),
+                          Modelo = round(c(EX, VX, sqrt(VX)), 4),
+                          Muestra = round(c(mean(y), var(y), sd(y)), 4))
+
+indicadores %>%
+  gt() %>%
+  sub_missing(missing_text = "") %>%
+  tab_header(
+    title = md("*Tabla Nro. 4*"),
+    subtitle = md("**Indicadores del modelo geométrico y de la muestra**")
+  ) %>%
+  tab_source_note(source_note = md("Autores: Rumiguano, Fernández, Bustamante, Haro y Ligña · Datos: EarthChem PetDB (1932-2025)")) %>%
+  tab_options(
+    table.border.top.color = "black",
+    table.border.bottom.color = "black",
+    column_labels.border.top.color = "black",
+    column_labels.border.bottom.color = "black",
+    column_labels.border.bottom.width = px(2),
+    row.striping.include_table_body = TRUE,
+    heading.border.bottom.color = "black",
+    heading.border.bottom.width = px(2),
+    table_body.hlines.color = "gray"
+  )
+```
 
 Intervalo de confianza del 95 % para la **proporción poblacional** de rocas ultrabásicas (la p del modelo), con la aproximación normal: p ± z·√(p(1 − p)/n).
 
@@ -139,8 +272,8 @@ IC <- c(inferior = p_m - E, proporcion = p_m, superior = p_m + E)
 round(IC * 100, 2)                                     # en %
 ```
 
-**Validación con el marco muestral.** La proporción en toda la base (el marco del que se sorteó la muestra) sí se
-puede calcular: ¿el intervalo de la muestra la contiene? Es una prueba del método, no la proporción de la población.
+**Comprobación con el marco muestral.** En el dataset completo (el marco del que se sorteó la muestra) la proporción sí se
+puede calcular: ¿el intervalo de la muestra la contiene?
 
 ```{r comprobacion}
 if (!file.exists("data/earthchem_limpio.csv.gz")) {
@@ -153,17 +286,18 @@ p_marco <- mean(todos == "ultrabasica")
 c(proporcion_marco = p_marco, dentro_del_intervalo = p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]])
 ```
 
-## 8. Conclusión
+## 12. Conclusión
 
-El número de porciones de roca antes de encontrar una ultrabásica sigue un **modelo geométrico** con p = `r round(p, 3)`: en promedio hay que revisar `r round(1 / p, 1)` porciones de roca. El modelo pasa el test (chi-cuadrado `r round(x2, 2)` < umbral `r round(umbral, 2)`; Pearson
-`r round(pearson, 1)` %). Con el 95 % de confianza, la proporción poblacional de rocas ultrabásicas está entre
-`r round(IC[["inferior"]] * 100, 2)` % y `r round(IC[["superior"]] * 100, 2)` %, y la proporción del marco muestral
-(`r round(p_marco * 100, 2)` %, todo el dataset) `r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
+El número de porciones de roca antes de encontrar una ultrabásica sigue un **modelo geométrico** con p = `r f(p, 3)`: en promedio hay que revisar `r f(1 / p, 1)` porciones de roca. El modelo pasa los tests (chi-cuadrado `r f(x2, 2)` < umbral `r f(umbral, 2)`; Pearson
+`r f(pearson, 1)` %) y su esperanza es E(X) = `r f(EX, 2)`, frente a una media de `r f(mean(y), 2)` en la
+muestra. Con el 95 % de confianza, la proporción de rocas ultrabásicas está entre `r f(IC[["inferior"]] * 100, 2)` % y
+`r f(IC[["superior"]] * 100, 2)` %, y la del marco muestral (`r f(p_marco * 100, 2)` %)
+`r ifelse(p_marco >= IC[["inferior"]] & p_marco <= IC[["superior"]], "cae dentro", "queda fuera")` del intervalo.
 
 ```{r guardar, include = FALSE}
 if (dir.exists("docs/data")) {
   dir.create("docs/data/inferencial", showWarnings = FALSE)
-  write.csv(data.frame(documento = "inf_02_geometrica_ultrabasica", variable = "X = porciones de roca antes de la primera ultrabásica", tipo = "ordinal", modelo = "geométrico",
+  write.csv(data.frame(documento = "inf_02_geometrica_ultrabasica", variable = "X = porciones de roca antes de la primera ultrabásica", tipo = "discreta", modelo = "geométrico",
                        parametros = paste0("p = ", round(p, 3)), n = length(y), chi2 = x2, umbral = umbral, pearson = pearson,
                        ic = paste0("[", round(IC[["inferior"]] * 100, 2), " % ; ", round(IC[["superior"]] * 100, 2), " %]"), real = round(p_marco * 100, 2)),
             "docs/data/inferencial/inf_02_geometrica_ultrabasica.csv", row.names = FALSE, fileEncoding = "UTF-8")
